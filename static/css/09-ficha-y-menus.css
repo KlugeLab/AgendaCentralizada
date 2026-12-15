@@ -1,0 +1,421 @@
+/* Resaltado de hora, ficha de reunión nueva, menús y ojito de contraseña.
+   Se carga en el orden de su número (ver templates/partials/estilos.html). */
+
+/* Resaltar solo la hora elegida */
+.tg-col:hover {
+  background-color: transparent;
+}
+.tg-col.es-hoy-col:hover {
+  background-color: color-mix(in srgb, var(--uva) 4%, #fff);
+}
+.ghost {
+  display: none;
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  z-index: 0;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 0.25rem 0.5rem;
+  pointer-events: none;
+  border: 2px dashed var(--uva);
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--uva) 9%, transparent);
+  color: var(--uva);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+@media (hover: none) {
+  .ghost {
+    display: none !important;
+  }
+}
+
+/* Ficha de reunión: nueva presentación */
+.ver {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding-top: 1.6rem;
+}
+.ver-ficha {
+  background: #fff;
+  border-radius: 1.4rem;
+  box-shadow: 0 10px 30px var(--sombra);
+  overflow: hidden;
+  padding-bottom: 1.4rem;
+}
+.ver-cab {
+  position: relative;
+  padding: 1.5rem 1.6rem 3.2rem;
+  color: #fff;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    var(--fuerte, var(--uva)),
+    color-mix(in srgb, var(--fuerte, var(--uva)) 55%, #000)
+  );
+}
+.ver-cab::before,
+.ver-cab::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+.ver-cab::before {
+  width: 12rem;
+  height: 12rem;
+  right: -3rem;
+  top: -5rem;
+}
+.ver-cab::after {
+  width: 7rem;
+  height: 7rem;
+  right: 6rem;
+  bottom: -4rem;
+}
+.ver-cab h1 {
+  position: relative;
+  margin: 0.7rem 0 0.1rem;
+  font-size: 2rem;
+  color: #fff;
+}
+.ver-cab p {
+  position: relative;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+  opacity: 1;
+}
+.ver-equipo {
+  position: relative;
+  display: inline-block;
+  padding: 0.2rem 0.85rem;
+  border-radius: 2rem;
+  background: rgba(255, 255, 255, 0.22);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.ver-cab .etq-cancel {
+  position: relative;
+}
+.ver-tiempo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  margin: -2rem 1.2rem 0;
+  position: relative;
+}
+.ver-tiempo > div {
+  background: #fff;
+  border-radius: 1rem;
+  padding: 0.8rem 0.9rem;
+  box-shadow: 0 4px 16px var(--sombra);
+  border: 1px solid var(--borde);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.ver-tiempo svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-bottom: 0.2rem;
+}
+.ver-tiempo small {
+  color: var(--tenue);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+.ver-tiempo b {
+  font-size: 1.05rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.ver-tiempo em {
+  font-style: normal;
+  font-size: 0.8rem;
+  color: var(--tenue);
+}
+.ver svg {
+  fill: none;
+  stroke: var(--fuerte, var(--uva));
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.ver-datos {
+  margin: 1.2rem 1.2rem 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.ver-datos > div {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.8rem 1rem;
+  border-radius: 1rem;
+  background: var(--fondo);
+}
+.ver-datos svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.ver-datos dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--tenue);
+}
+.ver-datos dd {
+  margin: 0.1rem 0 0;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+.ver-av {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--fuerte, var(--uva));
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex: none;
+}
+.ver-pie {
+  margin: 1.4rem 1.2rem 0;
+}
+.ver-pie .boton {
+  width: 100%;
+  padding: 0.9rem;
+  margin: 0;
+  background: var(--fuerte, var(--uva));
+}
+@media (max-width: 40rem) {
+  .ver {
+    padding-top: 0.6rem;
+  }
+  .ver-tiempo {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ver-tiempo > div:last-child {
+    grid-column: 1 / -1;
+  }
+  .ver-cab h1 {
+    font-size: 1.6rem;
+  }
+}
+.tg-col.celda:hover {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--hh) - 1px),
+    #edeaf4 calc(var(--hh) - 1px),
+    #edeaf4 var(--hh)
+  );
+}
+@media (max-width: 40rem) {
+  .ver-datos > div {
+    padding: 0.7rem 0.8rem;
+  }
+  .ver {
+    padding-bottom: 5.5rem;
+  }
+}
+@media (max-width: 50rem) {
+  .ver-datos {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 51rem) {
+  .ver-datos {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Menú de navegación (☰) y perfil */
+.izq {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.menu-nav > summary {
+  padding: 0.5rem;
+  border-radius: 0.8rem;
+}
+.menu-izq {
+  left: 0;
+  right: auto;
+  width: 15rem;
+}
+.menu-izq .item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 600;
+}
+.menu-izq .item svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: var(--uva);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.btn-reg {
+  display: none;
+  padding: 0.45rem 1.2rem;
+  border-radius: 2rem;
+  background: #fff;
+  color: var(--uva);
+  font-weight: 700;
+  text-decoration: none;
+}
+.btn-reg:hover {
+  background: var(--menta);
+}
+@media (min-width: 900px) {
+  nav {
+    display: none;
+  }
+  .btn-reg {
+    display: inline-block;
+  }
+}
+.perfil {
+  max-width: 56rem;
+  margin: 0 auto;
+}
+.perfil-cab {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin: 0.4rem 0 1.2rem;
+  padding: 1.2rem 1.4rem;
+  border-radius: 1.2rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--uva), var(--uva-osc));
+  box-shadow: 0 6px 20px var(--sombra);
+}
+.perfil-cab h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  color: #fff;
+}
+.perfil-cab p {
+  margin: 0.1rem 0 0;
+  opacity: 0.9;
+}
+.perfil-av {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--uva);
+  font-size: 1.8rem;
+  font-weight: 700;
+  flex: none;
+}
+.perfil-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+  align-items: start;
+}
+@media (max-width: 50rem) {
+  .perfil-cols {
+    grid-template-columns: 1fr;
+  }
+}
+.nota-u {
+  display: block;
+  margin: -0.3rem 0 0.9rem;
+  color: var(--tenue);
+  font-size: 0.78rem;
+}
+.ficha-u ul:not(.errorlist) {
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  color: var(--tenue);
+}
+/* La ficha de reunión sigue el color del sistema */
+article.ver-ficha {
+  --fuerte: var(--uva);
+}
+
+/* Ojito de contraseña */
+.clave-caja {
+  position: relative;
+}
+.clave-caja input {
+  padding-right: 3rem;
+}
+.ojo {
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: none;
+  color: var(--tenue);
+  cursor: pointer;
+}
+.ojo:hover {
+  background: var(--suave);
+  color: var(--uva);
+}
+.ojo svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Subsección de administración del menú principal. */
+.menu-izq {
+  max-height: calc(100vh - 5rem);
+  max-height: calc(100dvh - 5rem);
+  overflow-y: auto;
+}
+.menu-admin {
+  border-top: 1px solid var(--borde);
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+}
+.menu-admin > summary {
+  list-style: none;
+  user-select: none;
+}
+.menu-admin > summary::-webkit-details-marker {
+  display: none;
+}
+.menu-admin > summary .menu-admin-flecha {
+  width: 1rem;
+  height: 1rem;
+  margin-left: auto;
+}
+.menu-admin[open] > summary .menu-admin-flecha {
+  transform: rotate(90deg);
+}
+.menu-admin-opciones {
+  margin-left: 1.15rem;
+  padding-left: 0.25rem;
+  border-left: 1px solid var(--borde);
+}

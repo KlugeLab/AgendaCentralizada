@@ -1,0 +1,137 @@
+/* Calendario por horas (Día y Semana).
+   Se carga en el orden de su número (ver templates/partials/estilos.html). */
+
+/* Calendario por horas (Día y Semana): la reunión ocupa de su hora inicial a la final */
+.tg {
+  --hh: 3.6rem;
+  --ancho-h: 3.8rem;
+  min-width: calc(var(--n) * 9rem + 4rem);
+}
+.tg.dia {
+  min-width: 0;
+}
+.tg-cab,
+.tg-cuerpo {
+  display: grid;
+  grid-template-columns: var(--ancho-h) repeat(var(--n), minmax(0, 1fr));
+}
+.tg-cab {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #fff;
+  border-bottom: 1px solid var(--borde);
+}
+.tg-cab a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.35rem 0;
+  text-decoration: none;
+  color: var(--tenue);
+  border-left: 1px solid #edeaf4;
+}
+.tg-cab a small {
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+}
+.tg-cab a b {
+  font-size: 1.2rem;
+  width: 2.1rem;
+  line-height: 2.1rem;
+  text-align: center;
+  border-radius: 50%;
+  color: var(--tinta);
+}
+.tg-cab a.es-hoy {
+  background: none;
+}
+.tg-cab a.es-hoy b {
+  background: var(--uva);
+  color: #fff;
+}
+.tg-cab a.es-hoy small {
+  color: var(--uva);
+  font-weight: 700;
+}
+.tg-horas {
+  position: relative;
+}
+.tg-horas span {
+  position: absolute;
+  right: 0.45rem;
+  transform: translateY(-0.5em);
+  font-size: 0.72rem;
+  color: var(--tenue);
+}
+.tg-horas span:first-child {
+  transform: none;
+  top: 0.2rem !important;
+}
+.tg-col {
+  position: relative;
+  border-left: 1px solid #edeaf4;
+  padding: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--hh) - 1px),
+    #edeaf4 calc(var(--hh) - 1px),
+    #edeaf4 var(--hh)
+  );
+}
+.tg-col.es-hoy-col {
+  background-color: color-mix(in srgb, var(--uva) 4%, #fff);
+}
+.tg-col .turno {
+  position: absolute;
+  margin: 0;
+  padding: 0.2rem 0.35rem;
+  overflow: hidden;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-left: 4px solid rgba(0, 0, 0, 0.22);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  z-index: 1;
+}
+.tg-col .turno:hover {
+  z-index: 3;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+.tg-col .turno b {
+  font-size: 0.74rem;
+}
+.tg-col .turno small {
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+.tg-col .turno.corto {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tg.dia .tg-col .turno {
+  font-size: 0.9rem;
+  padding: 0.3rem 0.5rem;
+}
+.tg.dia .tg-col .turno b {
+  font-size: 0.85rem;
+}
+.mas-ev {
+  position: absolute;
+  right: 3px;
+  z-index: 2;
+  transform: translateY(-1px);
+  background: var(--uva);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.05rem 0.4rem;
+  border-radius: 1rem;
+  text-decoration: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.tg-col:hover {
+  background-color: #f8faff;
+}

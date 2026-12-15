@@ -1,0 +1,20 @@
+{# Barra superior. Cada parte vive en su propio archivo dentro de partials/. #}
+<header>
+  {# ----- Izquierda: menú ☰ y nombre ----- #}
+  <div class="izq">
+    {% if user.is_authenticated %}
+      {% include "partials/menu_navegacion.html" %}
+    {% endif %}
+    <a class="marca" href="{% url 'panel' %}"><i aria-hidden="true"></i>Agenda Centralizada</a>
+  </div>
+
+  {# ----- Derecha: registrar, avisos, colores y cuenta ----- #}
+  {% if user.is_authenticated %}
+    <div class="der">
+      <a class="btn-reg" href="{% url 'nuevo' %}">+ Registrar reunión</a>
+      {% include "partials/avisos.html" %}
+      {% include "partials/colores.html" %}
+      {% include "partials/cuenta.html" %}
+    </div>
+  {% endif %}
+</header>

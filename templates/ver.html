@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <div class="ver">
+    <article class="ver-ficha c{{ r.equipo_id }}">
+      <div class="ver-cab">
+        <span class="ver-equipo">{{ r.equipo }}</span
+        ><span class="ver-equipo ver-estado">{{ r.get_estado_display }}</span
+        >{% if r.cancelada %}<span class="etq-cancel">Cancelada</span>{% endif %}
+        <h1>{{ r.nombre }}</h1>
+        <p>Reunión a domicilio</p>
+      </div>
+      <div class="ver-tiempo">
+        <div>
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="16" rx="3" />
+            <path d="M3 10h18M8 3v4M16 3v4" />
+          </svg><small>Fecha</small><b>{{ r.local|date:"l j \d\e F" }}</b>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg><small>Horario</small><b>{{ r.local|time:"H:i" }} a {{ r.hora_fin|time:"H:i" }}</b><em>{{ r.duracion }}</em>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24">
+            <circle cx="9" cy="8" r="3.5" />
+            <path d="M2.5 20c.6-4 3-6 6.5-6s5.9 2 6.5 6M16 5a3.5 3.5 0 010 7M18 14c2 .7 3.2 2.600 3.500 6" />
+          </svg><small>Personas</small><b>{{ r.personas }}</b>
+        </div>
+      </div>
+      <dl class="ver-datos">
+        <div>
+          <svg viewBox="0 0 24 24">
+            <path d="M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A15 15 0 013 6a2 2 0 012-2z" />
+          </svg>
+          <span>
+            <dt>Teléfono</dt>
+            <dd>
+              {{ r.telefono }}
+            </dd>
+          </span>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24">
+            <path d="M12 21s7-5.500 7-11a7 7 0 10-14 0c0 5.500 7 11 7 11z" />
+            <circle cx="12" cy="10" r="2.500" />
+          </svg>
+          <span>
+            <dt>Dirección</dt>
+            <dd>
+              {{ r.direccion }}
+            </dd>
+          </span>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24">
+            <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5" />
+          </svg>
+          <span>
+            <dt>Notas</dt>
+            <dd>
+              {{ r.notas|default:"Sin notas" }}
+            </dd>
+          </span>
+        </div>
+        <div>
+          <span class="ver-av">{{ r.registrado_por.first_name|default:r.registrado_por.username|slice:":1"|upper }}</span><span>
+            <dt>Registrada por</dt>
+            <dd>
+              {{ r.registrado_por.first_name|default:r.registrado_por.username }}
+            </dd>
+          </span>
+        </div>
+      </dl>
+      <div class="ver-pie">
+        <a class="boton boton-corto"
+           href="{% url 'semana' %}?vista=dia&dia={{ r.local|date:'Y-m-d' }}"
+           onclick="if (history.length > 1) { history.back(); return false; }">‹ Volver al calendario</a>
+      </div>
+    </article>
+  </div>
+{% endblock %}

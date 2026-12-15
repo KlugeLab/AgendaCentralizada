@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block ancho %}ancho{% endblock %}
+{% block contenido %}
+<div class="lista-cab">
+  <div>
+    <p class="dia-nav">
+      <a href="?dia={{ anterior|date:'Y-m-d' }}">‹ Anterior</a>
+      <a href="{% url 'confirmar' %}">Mañana</a>
+      <a href="?dia={{ despues|date:'Y-m-d' }}">Siguiente ›</a>
+    </p>
+    <h1>{% if es_manana %}Mañana, {% endif %}{{ dia|date:"l j \d\e F" }}</h1>
+    <p class="sub-conf">Llama a cada cliente para confirmar su reunión. Al terminar, márcala como confirmada.</p>
+  </div>
+  <div class="cifras">
+    <p><b>{{ total }}</b>reuniones</p>
+    <p><b>{{ pendientes }}</b>por confirmar</p>
+    <p><b>{{ avance }}%</b>avance</p>
+  </div>
+</div>
+{% if total %}<div class="barra-av" aria-hidden="true"><i style="width:{{ avance }}%"></i></div>{% endif %}
+
+<div class="conf-lista">
+{% for r in lista %}
+  <article class="conf e-{{ r.estado }} c{{ r.equipo_id }}">
+    <div class="conf-hora"><b>{{ r.local|time:"H:i" }}</b><small>a {{ r.hora_fin|time:"H:i" }}</small></div>
+    <div class="conf-datos">
+      <h2>{{ r.nombre }}</h2>
+      <p class="conf-tel">{{ r.telefono }}
+        {% comment %}
+        Para llamar con un toque (desactivado por ahora), borra "comment" y "endcomment":
+        <a class="pildoras" href="tel:{{ r.telefono }}">Llamar</a>
+        {% endcomment %}
+      </p>
+      <p>{{ r.direccion }} · {{ r.personas }} persona{{ r.personas|pluralize }} · <span class="chip-equipo">{{ r.equipo }}</span></p>
+      {% if r.notas %}<p class="conf-notas">{{ r.notas }}</p>{% endif %}
+    </div>
+    <div class="conf-acc">
+      <span class="est-pill e-{{ r.estado }}">{{ r.get_estado_display }}</span>
+      <form method="post" action="{% url 'estado' r.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% if r.estado == "pendiente" %}<button class="boton-mini reactivar" name="estado" value="confirmada">Ya confirmó</button>
+        {% else %}<button class="boton-mini" name="estado" value="pendiente">Marcar pendiente</button>{% endif %}</form>
+      <a class="boton-mini" href="{% url 'editar' r.pk %}">Editar</a>
+      <form method="post" action="{% url 'cancelar' r.pk %}" onsubmit="return confirm('¿Cancelar la reunión de {{ r.nombre|escapejs }}? Seguirá registrada en la lista.')">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="boton-mini peligro">Cancelar</button></form>
+    </div>
+  </article>
+{% empty %}
+  <div class="vacio-caja"><p>No hay reuniones registradas para este día.</p></div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block ancho %}ancho{% endblock %}
+{% block contenido %}
+  <h1 class="tit-u">Usuarios</h1>
+  <div class="dos">
+    <form method="post" class="ficha-u" novalidate>
+      {% csrf_token %}
+      <h2>Crear Usuario</h2>
+      <p class="sub-u">Podrá consultar, registrar, editar, cancelar y exportar reuniones de todos los distritos. No podrá eliminarlas ni acceder a Administración.</p>
+      {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+      {% for c in form.visible_fields %}
+        {% if c.name == "username" %}<hr class="separador-u">{% endif %}
+        <div class="campo-u">
+          <label for="{{ c.id_for_label }}">{{ c.label }}</label>
+          {{ c }}
+          {{ c.errors }}
+          {% if c.name == "username" %}
+            <small>{{ c.help_text }}</small>
+          {% elif c.name == "password1" %}
+            <small>Mínimo 8 caracteres, que no sea solo números ni muy común.</small>
+          {% elif c.name == "password2" %}
+            <small>Repite la misma contraseña.</small>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <button class="boton">Crear Usuario</button>
+    </form>
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr>
+            <th>Persona</th>
+            <th>Usuario</th>
+            <th>Distrito</th>
+            <th>Tipo</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in lista %}
+            <tr{% if not u.is_active %} class="inactivo"{% endif %}>
+              <td data-t="Persona">
+                <span class="av-u">{{ u.first_name|default:u.username|slice:":1"|upper }}</span>
+                {{ u.first_name|default:"—" }}
+              </td>
+              <td data-t="Usuario">{{ u.username }}</td>
+              <td data-t="Distrito">
+                {% if u.is_superuser %}—{% else %}{{ u.perfil.equipo|default:"Sin equipo" }}{% endif %}
+              </td>
+              <td data-t="Tipo">
+                <span class="pildora {% if u.is_superuser %}adm{% endif %}">
+                  {% if u.is_superuser %}Administrador{% else %}Usuario{% endif %}
+                </span>
+              </td>
+              <td data-t="Estado">
+                <span class="pildora {% if u.is_active %}ok{% else %}off{% endif %}">
+                  {% if u.is_active %}Activo{% else %}Desactivado{% endif %}
+                </span>
+              </td>
+              <td class="acc-u">
+                <a class="boton-mini" href="{% url 'usuario_editar' u.pk %}">Editar</a>
+                {% if u != user %}
+                  <form method="post" action="{% url 'usuario_estado' u.pk %}">
+                    {% csrf_token %}
+                    <button class="boton-mini {% if u.is_active %}peligro{% else %}reactivar{% endif %}">
+                      {% if u.is_active %}Desactivar{% else %}Activar{% endif %}
+                    </button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

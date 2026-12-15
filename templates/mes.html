@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="mes-nav">
+  <a href="?a={{ anterior.0 }}&m={{ anterior.1 }}" aria-label="Mes anterior">‹</a>
+  <h1>{{ primero|date:"F Y" }}</h1>
+  <a href="?a={{ despues.0 }}&m={{ despues.1 }}" aria-label="Mes siguiente">›</a>
+</div>
+<table>
+  <tr><th>Lu</th><th>Ma</th><th>Mi</th><th>Ju</th><th>Vi</th><th>Sá</th><th>Do</th></tr>
+  {% for semana in semanas %}<tr>
+    {% for dia, lista in semana %}<td>{% if dia %}
+      <a href="{% url 'nuevo' %}?fecha={{ primero|date:'Y-m' }}-{{ dia|stringformat:'02d' }}"{% if dia == hoy.day and primero.month == hoy.month and primero.year == hoy.year %} class="actual"{% endif %}>{{ dia }}</a>
+      {% for e in lista|slice:":4" %}<i class="punto {{ e.categoria }}"></i>{% endfor %}
+    {% endif %}</td>{% endfor %}
+  </tr>{% endfor %}
+</table>
+<p>Toca un día para agregar un evento.</p>
+{% for e in eventos %}<h2>{{ e.fecha_hora|date:"l j" }}</h2>{% include "tarjeta.html" %}{% endfor %}
+{% endblock %}

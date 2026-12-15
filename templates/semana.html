@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block ancho %}ancho{% endblock %}
+{% block contenido %}
+<div class="barra">
+  <a href="?dia={{ anterior|date:'Y-m-d' }}" aria-label="Semana anterior">‹</a>
+  <a href="{% url 'semana' %}">Hoy</a>
+  <a href="?dia={{ despues|date:'Y-m-d' }}" aria-label="Semana siguiente">›</a>
+  <h1>{{ dias.0|date:"j M" }} al {{ dias.6|date:"j M Y" }}</h1>
+  <span>Reuniones: <b>{{ total }}</b>. Personas: <b>{{ personas }}</b></span>
+  <a class="nueva" href="{% url 'nuevo' %}">+ Registrar reunión</a>
+</div>
+<div class="rejilla-caja"><div class="rejilla">
+  <div class="cab fija">Distritos</div>
+  {% for d in dias %}<a class="cab{% if d == hoy %} es-hoy{% endif %}" href="{% url 'inicio' %}?dia={{ d|date:'Y-m-d' }}">{{ d|date:"D j" }}</a>{% endfor %}
+  {% for e, celdas in filas %}
+  <div class="equipo fija"><b>{{ e.nombre }}</b><small>{{ e.zona }}</small></div>
+    {% for d, lista in celdas %}<div class="celda" data-dia="{{ d|date:'Y-m-d' }}" data-equipo="{{ e.pk }}">
+      {% for r in lista %}<a class="turno {% if r.fecha_hora|time:'H' < '12' %}manana{% elif r.fecha_hora|time:'H' < '18' %}tarde{% else %}noche{% endif %}" draggable="true" data-id="{{ r.pk }}" href="{% url 'editar' r.pk %}">
+        <b>{{ r.fecha_hora|time:"H:i" }}</b><span>{{ r.nombre }}</span><small>{{ r.personas }} personas</small></a>{% endfor %}
+      <a class="agregar" href="{% url 'nuevo' %}?fecha={{ d|date:'Y-m-d' }}&distrito={{ e.pk }}" aria-label="Agregar reunión">+</a>
+    </div>{% endfor %}
+  {% endfor %}
+</div></div>
+<p class="leyenda"><span class="turno manana">Mañana</span><span class="turno tarde">Tarde</span><span class="turno noche">Noche</span> Toca + para registrar. En computadora, arrastra una reunión para moverla.</p>
+<form id="mover" method="post">{% csrf_token %}<input type="hidden" name="dia"><input type="hidden" name="equipo"></form>
+<script>
+let id;
+document.addEventListener("dragstart", (e) => { id = e.target.dataset && e.target.dataset.id; if (id) e.dataTransfer.setData("text/plain", id); });
+document.addEventListener("dragend", () => { id = null; });
+document.querySelectorAll(".celda").forEach((c) => {
+  c.addEventListener("dragover", (e) => { if (id) e.preventDefault(); });
+  c.addEventListener("drop", (e) => {
+    e.preventDefault();
+    if (!id) return;
+    const f = document.getElementById("mover");
+    f.action = "/mover/" + id + "/";
+    f.dia.value = c.dataset.dia;
+    f.equipo.value = c.dataset.equipo;
+    f.submit();
+  });
+});
+</script>
+{% endblock %}

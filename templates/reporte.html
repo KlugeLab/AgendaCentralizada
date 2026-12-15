@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+{% block recursos_extra %}
+  <link rel="stylesheet" href="{% static 'graficas.css' %}?v=4">
+  <script defer src="{% static 'panel.js' %}?v=4"></script>
+{% endblock %}
+{% block ancho %}ancho{% endblock %}
+{% block contenido %}
+  <h1 class="tit-u">Reporte por distrito</h1>
+
+  {# ===== Filtros ===== #}
+  <form method="get" class="rep-filtros no-imp">
+    <label class="rep-campo">
+      <span>Desde</span>
+      <input type="date" name="desde" value="{{ desde|date:'Y-m-d' }}">
+    </label>
+    <label class="rep-campo">
+      <span>Hasta</span>
+      <input type="date" name="hasta" value="{{ hasta|date:'Y-m-d' }}">
+    </label>
+    <label class="rep-campo">
+      <span>Distrito</span>
+      <select name="equipo">
+        <option value="">Todos los distritos</option>
+        {% for q in equipos %}
+          <option value="{{ q.pk }}"{% if equipo == q.pk|stringformat:"d" %} selected{% endif %}>{{ q }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="rep-botones">
+      <button class="boton">Ver reporte</button>
+      <a class="boton claro" href="{% url 'panel' %}?vista=reporte&desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}&distrito={{ equipo|urlencode }}">Abrir reporte ejecutivo y PDF</a>
+      <button type="button" class="boton claro" onclick="print()">Imprimir</button>
+      <a class="boton claro" href="{% url 'reporte_excel' %}?{{ excel_qs }}">Descargar Excel</a>
+    </div>
+  </form>
+
+  <p class="rep-periodo">
+    Del <b>{{ desde|date:"j \d\e F \d\e Y" }}</b> al <b>{{ hasta|date:"j \d\e F \d\e Y" }}</b>
+  </p>
+
+  {# ===== Cifras ===== #}
+  <div class="rep-cifras">
+    <p><b>{{ total.reuniones }}</b>reuniones</p>
+    <p><b>{{ total.personas }}</b>asistentes previstos</p>
+    <p><b>{{ total.equipos }}</b>distritos con reuniones</p>
+  </div>
+
+  {{ graficas|json_script:"cifras-graficas" }}
+  <div id="graficas-clasica"></div>
+
+  {# ===== Tabla por equipo ===== #}
+  <div class="rep-caja">
+    <table class="rep-tabla">
+      <thead>
+        <tr>
+          <th>Distrito</th>
+          <th class="num">Reuniones</th>
+          <th class="num">Previstos</th>
+          <th class="rep-col-barra"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in filas %}
+          <tr>
+            <td><span class="chip-equipo c{{ f.equipo.pk }}">{{ f.equipo }}</span></td>
+            <td class="num">{{ f.reuniones }}</td>
+            <td class="num">{{ f.personas }}</td>
+            <td class="rep-col-barra">
+              <span class="rep-barra c{{ f.equipo.pk }}"><i style="width:{{ f.pct }}%"></i></span>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">No hay distritos para mostrar.</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>Total</td>
+          <td class="num">{{ total.reuniones }}</td>
+          <td class="num">{{ total.personas }}</td>
+          <td class="rep-col-barra"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="nota-u">No se cuentan las reuniones canceladas.</p>
+{% endblock %}

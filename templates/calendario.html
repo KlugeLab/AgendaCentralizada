@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block ancho %}ancho{% endblock %}
+
+{% block contenido %}
+
+  {# ===== Cabecera: navegación, filtro de equipo y selector de vista ===== #}
+  <div class="cal-cab">
+    <div class="cal-nav">
+      <a class="btn-hoy" href="?vista={{ vista }}&distrito={{ equipo|urlencode }}">Hoy</a>
+      <a class="flecha"
+         href="?vista={{ vista }}&dia={{ ant|date:'Y-m-d' }}&distrito={{ equipo|urlencode }}"
+         aria-label="Anterior">‹</a>
+      <a class="flecha"
+         href="?vista={{ vista }}&dia={{ sig|date:'Y-m-d' }}&distrito={{ equipo|urlencode }}"
+         aria-label="Siguiente">›</a>
+      <h1>
+        {% if vista == "dia" %}
+          {{ dia|date:"j \d\e F Y" }}
+        {% elif vista == "mes" %}
+          {{ dia|date:"F Y" }}
+        {% elif vista == "anio" %}
+          {{ dia|date:"Y" }}
+        {% else %}
+          {{ ini|date:"j M" }} al {{ fin|date:"j M Y" }}
+        {% endif %}
+      </h1>
+    </div>
+
+    <div class="cal-ctl">
+      <form method="get">
+        <input type="hidden" name="vista" value="{{ vista }}">
+        <input type="hidden" name="dia" value="{{ dia|date:'Y-m-d' }}">
+        <select name="equipo" onchange="this.form.submit()" aria-label="Distrito">
+          <option value="">Todos los distritos</option>
+          {% for q in equipos %}
+            <option value="{{ q.pk }}"{% if equipo == q.pk|stringformat:"d" %} selected{% endif %}>{{ q }}</option>
+          {% endfor %}
+        </select>
+      </form>
+
+      <div class="vistas" role="navigation" aria-label="Vista">
+        {% for v, nombre, tecla in vistas %}
+          <a href="?vista={{ v }}&dia={{ dia|date:'Y-m-d' }}&distrito={{ equipo|urlencode }}"
+             data-tecla="{{ tecla }}"
+             title="Tecla {{ tecla }}"
+             {% if v == vista %}class="activa" aria-current="page"{% endif %}>{{ nombre }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {# ===== Resumen del periodo ===== #}
+  <div class="cal-resumen">
+    <span><b>{{ total }}</b> {% if total == 1 %}reunión{% else %}reuniones{% endif %}</span>
+    <span><b>{{ personas }}</b> {% if personas == 1 %}persona{% else %}personas{% endif %}</span>
+    <span class="ayuda">Elige un horario activo y futuro para registrar una reunión. Toca una reunión para ver sus datos.</span>
+  </div>
+
+  {% if vista == "dia" or vista == "semana" %}
+    {# ===== Vista día / semana: rejilla de horas ===== #}
+    {{ turnos_activos|json_script:"turnos-activos" }}
+    <div class="rejilla-caja" id="rejilla">
+      <div class="tg {{ vista }}" style="--n:{{ cols|length }}">
+
+        <div class="tg-cab">
+          <span></span>
+          {% for d, evs, llenos in cols %}
+            <a {% if d == hoy %}class="es-hoy"{% endif %} href="?vista=dia&dia={{ d|date:'Y-m-d' }}">
+              <small>{{ d|date:"D" }}</small><b>{{ d|date:"j" }}</b>
+            </a>
+          {% endfor %}
+        </div>
+
+        <div class="tg-cuerpo" style="height:calc(var(--hh)*{{ nh }})">
+          <div class="tg-horas">
+            {% for h in horas %}
+              <span style="top:calc(var(--hh)*{{ forloop.counter0 }})">{{ h }}:00</span>
+            {% endfor %}
+          </div>
+
+          {% for d, evs, llenos in cols %}
+            <div class="tg-col celda{% if d == hoy %} es-hoy-col{% endif %}"
+                 data-dia="{{ d|date:'Y-m-d' }}"
+                 data-h0="{{ h0 }}"
+                 data-nh="{{ nh }}"
+                 >
+              {# Franjas rojas: todos los equipos ocupados #}
+              {% for estilo in llenos %}
+                <div class="lleno" style="{{ estilo }}"><span>Lleno: los {{ n_equipos }} distritos ocupados</span></div>
+              {% endfor %}
+              {# Reuniones (o el aviso "+N más" cuando no caben) #}
+              {% for r in evs %}
+                {% if r.mas %}
+                  <a class="mas-ev" style="{{ r.estilo }}" href="?vista=dia&dia={{ d|date:'Y-m-d' }}">+{{ r.mas }} más</a>
+                {% else %}
+                  {% include "chip.html" %}
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+
+      </div>
+    </div>
+
+  {% elif vista == "mes" %}
+    {# ===== Vista mes ===== #}
+    <div class="rejilla-caja">
+      <div class="mes-grid s{{ semanas|length }}">
+        <b>DOM</b><b>LUN</b><b>MAR</b><b>MIÉ</b><b>JUE</b><b>VIE</b><b>SÁB</b>
+        {% for semana in semanas %}
+          {% for d, lista in semana %}
+            {% if d %}
+              <div class="celda" data-dia="{{ d|date:'Y-m-d' }}">
+                <a class="num{% if d == hoy %} es-hoy{% endif %}" href="?vista=dia&dia={{ d|date:'Y-m-d' }}">{{ d.day }}</a>
+                {% for r in lista|slice:":3" %}
+                  {% include "chip.html" %}
+                {% endfor %}
+                {% if lista|length > 3 %}
+                  <a href="?vista=dia&dia={{ d|date:'Y-m-d' }}">Ver las {{ lista|length }}</a>
+                {% endif %}
+                
+              </div>
+            {% else %}
+              <div class="vacio-dia"></div>
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+
+  {% elif vista == "anio" %}
+    {# ===== Vista año: 12 mini-calendarios ===== #}
+    <div class="anio">
+      {% for m, semanas_m in meses %}
+        <section class="mini">
+          <h3><a href="?vista=mes&dia={{ m|date:'Y-m-d' }}">{{ m|date:"F" }}</a></h3>
+          <div class="mini-dias">
+            {% for semana in semanas_m %}
+              {% for d, propio, hay in semana %}
+                <span>
+                  {% if propio %}
+                    <a class="{% if hay %}con{% endif %}{% if d == hoy %} es-hoy{% endif %}"
+                       href="?vista=dia&dia={{ d|date:'Y-m-d' }}">{{ d.day }}</a>
+                  {% endif %}
+                </span>
+              {% endfor %}
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+    </div>
+
+  {% else %}
+    {# ===== Vista agenda: lista por día ===== #}
+    {% for d, lista in dias_con %}
+      <h2>{{ d|date:"l j \d\e F" }}</h2>
+      {% for r in lista %}
+        <a class="fila c{{ r.equipo_id }}" href="{% url 'ver' r.pk %}">
+          <b>{{ r.local|time:"H:i" }} a {{ r.hora_fin|time:"H:i" }}</b>
+          <span>{{ r.nombre }}, {{ r.personas }} personas<br>{{ r.direccion }} ({{ r.telefono }})</span>
+          <small>{{ r.equipo }}</small>
+        </a>
+      {% endfor %}
+    {% empty %}
+      <p>No hay reuniones en estos días.</p>
+    {% endfor %}
+  {% endif %}
+
+  <script src="{% static 'calendario.js' %}" defer></script>
+{% endblock %}

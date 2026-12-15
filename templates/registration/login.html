@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entrar | Agenda Centralizada</title>
+    <meta name="theme-color" content="#4b2e83">
+    <link rel="icon" href="{% static 'favicon.ico' %}" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <style>@font-face{font-family:"Bricolage Grotesque";src:url("{% static 'inter.woff2' %}");font-weight:100 900;font-display:swap}</style>
+    {% include "partials/estilos.html" %}
+    <script src="{% static 'tema.js' %}"></script>
+  </head>
+  <body class="lg-body">
+    <div class="lg">
+      <section class="lg-marca">
+        <p class="lg-logo"><span aria-hidden="true"></span>Agenda Centralizada</p>
+        <h1>Cada llamada se convierte en una reunión agendada.</h1>
+        <p class="lg-texto">Registra los datos de quien llama, elige el horario y el sistema asigna un distrito libre.</p>
+        <div class="lg-agenda" aria-hidden="true">
+          <p class="lg-hoy">{% now "l j \d\e F" as hoy %}Hoy, {{ hoy|lower }}</p>
+          <div class="lg-dia">
+            <span class="lg-h">09:00</span>
+            <span class="lg-h">10:00</span>
+            <span class="lg-h">11:00</span>
+            <span class="lg-h">16:00</span>
+            <span class="lg-h">17:00</span>
+            <div class="lg-tarjetas">
+              <div class="c1" style="--i:0"><b>09:00 a 11:00</b> Familia Hernández<small>Distrito 1. 10 personas</small></div>
+              <div class="c2" style="--i:1"><b>09:00 a 10:00</b> Rosa Martínez<small>Distrito 2. 6 personas</small></div>
+              <div class="c4" style="--i:2"><b>16:00 a 18:00</b> Carlos Ruiz<small>Distrito 4. 8 personas</small></div>
+            </div>
+            <span class="lg-ahora"></span>
+          </div>
+        </div>
+      </section>
+      <section class="lg-form">
+        <form method="post">
+          {% csrf_token %}
+          <h2>Bienvenido</h2>
+          <p class="lg-sub">Entra con tu usuario para registrar reuniones.</p>
+          {% if form.errors %}<p class="lg-error" role="alert">Usuario o contraseña incorrectos. Revisa los datos e inténtalo otra vez.</p>{% endif %}
+          <label for="id_username">Usuario</label>
+          {{ form.username }}
+          <label for="id_password">Contraseña</label>
+          <div class="lg-clave">
+            {{ form.password }}<button type="button" id="ver" aria-label="Mostrar contraseña">Mostrar</button>
+          </div>
+          <input type="hidden" name="next" value="{{ next }}">
+          <button class="boton">Entrar</button>
+          <p class="nota">¿No tienes usuario? Pídelo al administrador.</p>
+        </form>
+      </section>
+    </div>
+    <script src="{% static 'login.js' %}" defer></script>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <div class="perfil">
+    <div class="perfil-cab">
+      <span class="perfil-av">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+      <div>
+        <h1>{{ user.first_name|default:user.username }}</h1>
+        <p>
+          @{{ user.username }} ·
+          <span class="pildora {% if user.is_superuser %}adm{% endif %}">{% if user.is_superuser %}Administrador{% else %}Usuario{% endif %}</span>
+        </p>
+      </div>
+    </div>
+    <div class="perfil-cols">
+      <form method="post" class="ficha-u" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="datos">
+        <h2>Mis datos</h2>
+        <p class="sub-u">Tu usuario para entrar es <b>{{ user.username }}</b>. Solo el administrador puede cambiarlo.</p>
+        {{ form.non_field_errors }}
+        {% for c in form %}
+          <div class="campo-u">
+            <label for="{{ c.id_for_label }}">{{ c.label }}</label>
+            {{ c }}
+            {{ c.errors }}
+            {% if c.help_text %}<small>{{ c.help_text }}</small>{% endif %}
+          </div>
+        {% endfor %}
+        <button class="boton">Guardar cambios</button>
+      </form>
+      <form method="post" class="ficha-u" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="clave">
+        <h2>Cambiar contraseña</h2>
+        {{ clave.non_field_errors }}
+        {% for c in clave %}
+          <div class="campo-u">
+            <label for="{{ c.id_for_label }}">{{ c.label }}</label>
+            {{ c }}
+            {{ c.errors }}
+          </div>
+        {% endfor %}
+        <small class="nota-u">Mínimo 8 caracteres, que no sea solo números ni muy común.</small>
+        <button class="boton">Cambiar contraseña</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{# Una reunión dentro del calendario (rejilla de día/semana y celdas del mes). Recibe `r`. #}
+<a class="turno c{{ r.equipo_id }}{% if r.corto %} corto{% endif %}{% if r.estrecho %} estrecho{% endif %}"
+   {% if r.estilo %}style="{{ r.estilo }}"{% endif %}
+   href="{% url 'ver' r.pk %}"
+   title="{{ r.local|time:'H:i' }} a {{ r.hora_fin|time:'H:i' }} · {{ r.equipo }} · {{ r.nombre }} · {{ r.personas }} personas · {{ r.direccion }}"
+  >{% if r.estado != "pendiente" %}<i class="est e-{{ r.estado }}" title="{{ r.get_estado_display }}"></i>{% endif %}<b
+    >{{ r.local|time:"H:i" }}{% if not r.estrecho %} a {{ r.hora_fin|time:"H:i" }}{% endif %}</b
+  > {{ r.nombre }}{% if r.estilo and not r.corto and not r.estrecho %}<small
+    >{{ r.equipo }} · {{ r.personas }} pers.{% if vista == "dia" %}<br>{{ r.direccion }}{% endif %}</small
+  >{% endif %}</a
+>

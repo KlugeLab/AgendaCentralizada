@@ -1,0 +1,12 @@
+<article class="evento {{ e.categoria }}{% if e.hecho %} hecho{% endif %}">
+  <time>{{ e.fecha_hora|time:"H:i" }}</time>
+  <div>
+    <a class="titulo" href="{% url 'editar' e.pk %}">{{ e.titulo }}</a>
+    <span class="chip">{{ e.get_categoria_display }}</span>{% if e.hecho %} <span>✓ Hecho</span>{% endif %}
+    <p>{{ e.lugar }}{% if e.contacto %}<br>{{ e.contacto }}{% endif %}</p>
+    <p class="acciones">
+      <a href="https://www.google.com/maps/search/?api=1&query={{ e.lugar|urlencode }}" target="_blank" rel="noopener">Mapa</a>
+      {% if e.telefono %}<a href="tel:{{ e.telefono }}">Llamar</a><a href="https://wa.me/{{ e.whatsapp }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+    </p>
+  </div>
+</article>

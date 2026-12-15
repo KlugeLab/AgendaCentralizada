@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+{% block contenido %}
+  <h1>{% if reunion %}Editar reunión{% else %}Registrar reunión{% endif %}</h1>
+  <form method="post" class="ficha">
+    {% csrf_token %}
+    {% if form.sugerencias %}
+      <div class="sugerencias">
+        <b>Opciones disponibles</b>
+        {% for s in form.sugerencias %}
+          <button type="button"
+                  class="sug"
+                  data-horario="{{ s.horario }}"
+                  data-equipo="{{ s.equipo }}">{{ s.texto }}<span>Usar</span></button>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {{ form.as_p }}
+    <button class="boton">Guardar reunión</button>
+  </form>
+  <script src="{% static 'evento.js' %}" defer></script>
+{% endblock %}

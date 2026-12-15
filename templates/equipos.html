@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block ancho %}ancho{% endblock %}
+{% block contenido %}
+  <h1 class="tit-u">Distritos</h1>
+  <div class="dos">
+    <form method="post" class="ficha-u" novalidate>
+      {% csrf_token %}
+      <h2>{% if objeto %}Editar {{ objeto }}{% else %}Crear distrito{% endif %}</h2>
+      <p class="sub-u">El color se usa en el calendario, la lista y las fichas de ese distrito.</p>
+      {{ form.non_field_errors }}
+      <div class="campo-u">
+        <label for="{{ form.nombre.id_for_label }}">Nombre</label>
+        {{ form.nombre }}{{ form.nombre.errors }}
+      </div>
+      <div class="campo-u">
+        <label for="{{ form.color.id_for_label }}">Color</label>
+        {{ form.color }}{{ form.color.errors }}
+      </div>
+      <div class="campo-u">
+        <label class="check">{{ form.activo }} {{ form.activo.label }}</label>
+      </div>
+      <button class="boton">{% if objeto %}Guardar cambios{% else %}Crear distrito{% endif %}</button>
+      {% if objeto %}<a class="boton boton-cancelar" href="{% url 'equipos' %}">Cancelar</a>{% endif %}
+    </form>
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr>
+            <th>Distrito</th>
+            <th>Color</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in lista %}
+            <tr{% if not e.activo %} class="inactivo"{% endif %}>
+              <td data-t="Distrito"><b>{{ e.nombre }}</b></td>
+              <td data-t="Color"><span class="muestra-color" style="background:{{ e.color }}"></span>{{ e.color }}</td>
+              <td data-t="Estado"><span class="pildora {% if e.activo %}ok{% else %}off{% endif %}">{% if e.activo %}Activo{% else %}Desactivado{% endif %}</span></td>
+              <td class="acc-u">
+                <a class="boton-mini" href="{% url 'equipo_editar' e.pk %}">Editar</a>
+                <form method="post"
+                      action="{% url 'equipo_eliminar' e.pk %}"
+                      onsubmit="return confirm('¿Eliminar {{ e.nombre|escapejs }}? Esta acción no se puede deshacer.')">
+                  {% csrf_token %}
+                  <button class="boton-mini eliminar">Eliminar</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es"
+      data-tema="{{ user.perfil.color }}"
+      data-guardar="{% url 'tema' %}"
+      {% if user.is_authenticated %}data-uid="{{ user.pk }}" data-avisos="{% url 'avisos' %}"{% endif %}>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agenda Centralizada</title>
+    <meta name="theme-color" content="#4b2e83">
+    <link rel="icon" href="{% static 'favicon.ico' %}" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <link rel="apple-touch-icon" href="{% static 'icon-192.png' %}">
+
+    {# Tipografía #}
+    <style>@font-face{font-family:"Bricolage Grotesque";src:url("{% static 'inter.woff2' %}");font-weight:100 900;font-display:swap}</style>
+
+    {# Estilos (el orden importa: cada archivo puede ajustar lo del anterior) #}
+    {% include "partials/estilos.html" %}
+    {# Color de cada equipo, elegido por el administrador #}
+    <style>{{ css_equipos }}</style>
+
+    {# Scripts de toda la aplicación #}
+    <script src="{% static 'tema.js' %}"></script>
+    <script src="{% static 'clave.js' %}" defer></script>
+    {% if user.is_authenticated %}
+      <script src="{% static 'avisos.js' %}" defer></script>
+    {% endif %}
+    {% block recursos_extra %}{% endblock %}
+  </head>
+
+  <body>
+    {% include "partials/cabecera.html" %}
+    {% if user.is_authenticated %}
+      {% include "partials/nav_movil.html" %}
+    {% endif %}
+
+    {# ----- Contenido de cada pantalla ----- #}
+    <main class="{% block ancho %}{% endblock %}">
+      {% for m in messages %}<p class="aviso">{{ m }}</p>{% endfor %}
+      {% block contenido %}{% endblock %}
+    </main>
+
+    {# Avisos emergentes (los llena avisos.js) #}
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <script src="{% static 'pwa.js' %}"></script>
+  </body>
+</html>

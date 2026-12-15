@@ -1,0 +1,30 @@
+{# Campana de avisos: lista de próximas reuniones y opciones de sonido (lo maneja avisos.js). #}
+<details class="menu" id="campana">
+  <summary aria-label="Avisos">
+    <svg viewBox="0 0 24 24"
+         width="20"
+         height="20"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         aria-hidden="true">
+      <path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.300 21a1.900 1.900 0 003.400 0" />
+    </svg>
+    <span class="insignia insignia-c" id="campana-n" hidden></span>
+  </summary>
+  <div class="menu-panel">
+    <p class="menu-tit">Avisos</p>
+    <div id="av-lista" class="av-lista">
+      <p class="av-vacio">Cargando…</p>
+    </div>
+    <label class="otro av-sw">
+      <span>Avisos en pantalla</span><input type="checkbox" id="av-on" checked>
+    </label>
+    <label class="otro av-sw">
+      <span>Sonido</span><input type="checkbox" id="av-son" checked>
+    </label>
+    <button type="button" class="item" id="av-notif" hidden>Activar avisos del navegador</button>
+  </div>
+</details>

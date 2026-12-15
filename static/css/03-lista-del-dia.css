@@ -1,0 +1,292 @@
+/* Lista del día: encabezado, cifras, filtros y tabla.
+   Se carga en el orden de su número (ver templates/partials/estilos.html). */
+
+/* Lista del día */
+.lista-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.lista-cab h1 {
+  margin: 0.1rem 0 0;
+  font-size: 2rem;
+}
+.dia-nav {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+}
+.dia-nav a {
+  padding: 0.25rem 0.8rem;
+  border-radius: 2rem;
+  background: #fff;
+  border: 1px solid var(--borde);
+  text-decoration: none;
+  font-weight: 700;
+}
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.8rem;
+  flex: 1 1 100%;
+}
+.cifras p {
+  margin: 0;
+  padding: 0.8rem 1.1rem;
+  border-radius: 1rem;
+  background: #fff;
+  border-left: 0.35rem solid var(--uva);
+  box-shadow: 0 4px 14px var(--sombra);
+  font-size: 0.85rem;
+  color: var(--tenue);
+  overflow-wrap: anywhere;
+}
+.cifras b {
+  display: block;
+  font-size: 1.9rem;
+  line-height: 1.15;
+  color: var(--uva);
+}
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 0.8rem 1rem;
+  background: #fff;
+  border-radius: 1.2rem;
+  box-shadow: 0 4px 14px var(--sombra);
+}
+.filtros > * {
+  width: auto;
+}
+.filtros .buscar {
+  flex: 1;
+  min-width: 14rem;
+}
+.filtros .espacio {
+  flex: 1;
+}
+.filtros .boton {
+  padding: 0.7rem 1.2rem;
+}
+.boton-corto {
+  display: inline-block;
+  width: auto;
+  padding: 0.7rem 1.4rem;
+}
+.tabla {
+  background: #fff;
+  border-radius: 1.2rem;
+  padding: 0.4rem 1rem 0.6rem;
+  box-shadow: 0 4px 14px var(--sombra);
+  overflow-x: auto;
+}
+.tabla table {
+  width: 100%;
+  table-layout: auto;
+  text-align: left;
+}
+.tabla th,
+.tabla td {
+  border: 0;
+  border-bottom: 1px solid var(--suave);
+  padding: 0.8rem 0.7rem;
+  vertical-align: middle;
+}
+.tabla th {
+  color: var(--uva);
+  white-space: nowrap;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--borde);
+}
+.tabla tr:last-child td {
+  border-bottom: 0;
+}
+.tabla tbody tr:hover {
+  background: var(--fondo);
+}
+.hora {
+  font-size: 1.05rem;
+  color: var(--uva);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.chip-equipo {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 0.15rem 0.7rem;
+  border-radius: 2rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--tinta);
+}
+.pildoras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+}
+.pildoras a {
+  padding: 0.05rem 0.6rem;
+  border-radius: 2rem;
+  background: var(--suave);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.boton-mini {
+  display: inline-block;
+  padding: 0.3rem 0.9rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--uva);
+  font-weight: 700;
+  text-decoration: none;
+}
+.boton-mini:hover {
+  background: var(--uva);
+  color: #fff;
+}
+.cancelada {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.grupo {
+  margin-bottom: 1.2rem;
+}
+.grupo-t {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0.4rem 0;
+  font-size: 1rem;
+}
+.vacio-caja {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 4px 14px var(--sombra);
+}
+.solo-imp {
+  display: none;
+}
+@media screen and (max-width: 40rem) {
+  main.ancho {
+    padding-inline: 0.5rem;
+  }
+  .tabla {
+    background: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  .tabla table,
+  .tabla tbody,
+  .tabla tr,
+  .tabla td {
+    display: block;
+    width: 100%;
+  }
+  .tabla thead {
+    display: none;
+  }
+  .tabla tr {
+    background: #fff;
+    border-radius: 1rem;
+    padding: 0.7rem;
+    margin-bottom: 0.7rem;
+    border-left: 0.5rem solid var(--uva);
+  }
+  .tabla td {
+    border: 0;
+    padding: 0.2rem;
+    overflow-wrap: anywhere;
+  }
+  .tabla td[data-t]:not([data-t="Hora"])::before {
+    content: attr(data-t) ": ";
+    font-weight: 700;
+  }
+  .cifras {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .cifras p {
+    padding: 0.6rem 0.8rem;
+  }
+  .cifras b {
+    font-size: 1.5rem;
+  }
+  .filtros {
+    padding: 0.7rem;
+  }
+  .filtros > * {
+    flex: 1 1 100%;
+  }
+  .filtros .espacio {
+    display: none;
+  }
+  .filtros .boton {
+    flex: 1 1 40%;
+    text-align: center;
+  }
+  .tabla td[data-t="Hora"] {
+    font-size: 1.1rem;
+  }
+  .lista-cab h1 {
+    font-size: 1.6rem;
+  }
+}
+@media print {
+  header,
+  nav,
+  .no-imp,
+  .aviso,
+  .cancelada,
+  .lista-cab,
+  .no-mio {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    font-size: 10pt;
+    height: auto;
+    overflow: visible;
+    display: block;
+  }
+  main {
+    max-width: none;
+    padding: 0;
+    overflow: visible;
+  }
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+  .solo-imp {
+    display: block;
+  }
+  .solo-imp h2 {
+    margin: 0 0 0.2rem;
+  }
+  .tabla {
+    box-shadow: none;
+    padding: 0;
+  }
+  .tabla th,
+  .tabla td {
+    border-bottom: 1px solid #999;
+  }
+  .grupo {
+    break-inside: avoid;
+  }
+  .grupo:not(:has(tbody tr:not(.cancelada))) {
+    display: none;
+  }
+}

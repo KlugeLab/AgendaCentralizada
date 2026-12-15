@@ -1,0 +1,218 @@
+/* Acabados visuales: lleva a toda la aplicación el estilo de la pantalla de entrada
+   (brillo menta, botones con profundidad, foco visible y la línea de "ahora").
+   Solo ajusta el aspecto; no cambia la estructura. Usa --uva y --menta, así que
+   funciona con el color que cada persona elige en "Colores".
+   Para volver al aspecto anterior basta con quitar este archivo de estilos.html.
+   Se carga en el orden de su número (ver templates/partials/estilos.html). */
+
+/* ===== Fondo y cabecera ===== */
+body {
+  background:
+    radial-gradient(50rem 26rem at 100% 0, color-mix(in srgb, var(--menta) 16%, transparent), transparent 70%)
+      fixed,
+    var(--fondo);
+}
+header {
+  position: relative;
+  z-index: 20;
+  background:
+    radial-gradient(36rem 9rem at 92% -40%, color-mix(in srgb, var(--menta) 32%, transparent), transparent 70%),
+    linear-gradient(100deg, var(--uva) 0%, var(--uva-osc) 100%);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--uva) 30%, transparent);
+}
+.marca i {
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
+}
+.btn-reg {
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+  transition: background-color 0.15s, transform 0.15s;
+}
+.btn-reg:hover {
+  transform: translateY(-1px);
+}
+
+/* ===== Títulos ===== */
+h1 {
+  letter-spacing: -0.01em;
+}
+
+/* ===== Campos: borde al pasar y anillo menta al escribir ===== */
+input:not([type="checkbox"], [type="radio"], [type="color"]),
+textarea,
+select {
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:not([type="checkbox"], [type="radio"], [type="color"]):hover,
+textarea:hover,
+select:hover {
+  border-color: color-mix(in srgb, var(--uva) 45%, white);
+}
+input:not([type="checkbox"], [type="radio"], [type="color"]):focus,
+textarea:focus,
+select:focus,
+.campo-u input:focus {
+  outline: none;
+  border-color: var(--uva);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--menta) 55%, transparent);
+}
+
+/* ===== Botones ===== */
+.boton:not(.claro) {
+  background: linear-gradient(135deg, var(--uva), var(--uva-osc));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--uva) 28%, transparent);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.boton:not(.claro):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--uva) 38%, transparent);
+}
+.boton:active {
+  transform: translateY(0);
+}
+.boton.claro {
+  transition: background-color 0.15s;
+}
+.boton.claro:hover {
+  background: var(--fondo);
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+.boton:focus-visible {
+  outline: 3px solid var(--menta);
+  outline-offset: 2px;
+}
+
+/* ===== Tarjetas (fichas, filtros, tablas, calendario) ===== */
+.ficha,
+.ficha-u,
+.filtros,
+.tabla,
+.rejilla-caja {
+  border: 1px solid color-mix(in srgb, var(--uva) 9%, white);
+  box-shadow:
+    0 1px 2px var(--sombra),
+    0 12px 32px var(--sombra);
+}
+
+/* ===== Cifras del día: número grande y franja de color ===== */
+.cifras p {
+  position: relative;
+  overflow: hidden;
+  padding-left: 1.35rem;
+  border: 1px solid color-mix(in srgb, var(--uva) 9%, white);
+}
+.cifras p::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.35rem;
+  background: linear-gradient(var(--uva), color-mix(in srgb, var(--uva) 40%, var(--menta)));
+}
+.cifras b {
+  font-size: 2.2rem;
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 96;
+}
+
+/* ===== Navegación de días y vistas ===== */
+.dia-nav a,
+.cal-nav a {
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.dia-nav a:hover {
+  background: var(--suave);
+  border-color: var(--uva);
+}
+.vistas a.activa {
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--uva) 30%, transparent);
+}
+
+/* ===== Calendario por horas ===== */
+.tg-cab a.es-hoy b {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--menta) 60%, transparent);
+}
+.tg-col .turno {
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.tg-col .turno:hover {
+  transform: translateY(-1px);
+}
+/* Horas que ya pasaron hoy (las pinta calendario.js) */
+.tg-pasado {
+  position: absolute;
+  inset: 0 0 auto 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--uva) 5%, transparent) 6px 7px
+  );
+  pointer-events: none;
+}
+/* Línea de "ahora" (la coloca calendario.js) */
+.tg-ahora {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  height: 2px;
+  background: var(--uva);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--menta) 70%, transparent);
+  pointer-events: none;
+}
+.tg-ahora::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--uva);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--menta) 70%, transparent);
+  animation: ac-latido 2.4s ease-in-out infinite;
+}
+@keyframes ac-latido {
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--menta) 0%, transparent);
+  }
+}
+
+/* ===== Barra inferior del celular ===== */
+nav .mas {
+  background: linear-gradient(135deg, var(--uva), var(--uva-osc));
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--uva) 40%, transparent);
+}
+
+/* ===== Menos movimiento si la persona lo pidió ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ===== Al imprimir, sin brillos ni sombras ===== */
+@media print {
+  body,
+  header {
+    background: none;
+    box-shadow: none;
+  }
+}
+
+.tg .tg-col.celda,.tg .tg-col.celda:hover,.mes-grid>.celda{cursor:default}
+.tg .tg-col.celda{background-color:#efedf7}
+.tg-col .franja-disponible{
+ position:absolute;left:0;width:100%;border:0;min-height:0;padding:0;border-radius:0;
+ background:#ffffffd9;color:transparent;overflow:hidden;z-index:1;cursor:pointer
+}
+.tg-col .franja-disponible:hover,.tg-col .franja-disponible:focus-visible{
+ background:#ece8ff;color:#512fac;outline:1px solid #b09bef
+}
+.tg-col .turno,.tg-col .mas-ev{z-index:4}
+.tg-col .lleno{z-index:2;pointer-events:none}
+dialog{border:none;border-radius:1rem;padding:1.5rem;box-shadow:0 14px 50px #25223f44}
+dialog::backdrop{background:#25224255}
+dialog button{display:block;margin:.6rem auto}

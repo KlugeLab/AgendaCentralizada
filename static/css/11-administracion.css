@@ -1,0 +1,253 @@
+/* Administración: equipos, horarios, usuarios y reporte.
+   Se carga en el orden de su número (ver templates/partials/estilos.html). */
+
+/* ===== Equipos, horarios, usuarios y reporte (administrador) ===== */
+.muestra-color {
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  vertical-align: -0.2rem;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+.campo-u input[type="color"] {
+  width: 4rem;
+  height: 2.6rem;
+  padding: 0.15rem;
+  cursor: pointer;
+}
+.campo-u .check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.campo-u .check input {
+  width: auto;
+}
+.ficha-centro {
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+/* Botón rojo "Cancelar" debajo de "Guardar cambios" */
+.boton-cancelar {
+  margin-top: 0.6rem;
+  background: #b3261e;
+  text-align: center;
+  text-decoration: none;
+}
+.boton-cancelar:hover {
+  background: #8f1d17;
+}
+
+/* Botones de acción en las tablas (Editar, Eliminar, Desactivar) */
+.acc-u {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.acc-u form {
+  margin: 0;
+}
+.acc-u .boton-mini {
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: #fff;
+  color: var(--uva);
+}
+.acc-u .boton-mini:hover {
+  background: var(--uva);
+  color: #fff;
+}
+.acc-u .boton-mini.peligro {
+  color: #b3261e;
+}
+.acc-u .boton-mini.peligro:hover {
+  background: #fdeceb;
+}
+.acc-u .boton-mini.reactivar {
+  color: #15633f;
+}
+.acc-u .boton-mini.reactivar:hover {
+  background: #d3eedd;
+}
+.acc-u .boton-mini.eliminar {
+  background: #b3261e;
+  color: #fff;
+}
+.acc-u .boton-mini.eliminar:hover {
+  background: #8f1d17;
+}
+tr.inactivo td:not(.acc-u) {
+  opacity: 0.55;
+}
+
+/* Reporte por equipo */
+.rep-filtros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 0.8rem 1rem;
+  align-items: end;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1rem;
+  background: #fff;
+  border-radius: 1.2rem;
+  box-shadow: 0 4px 14px var(--sombra);
+}
+.rep-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--tenue);
+}
+.rep-campo input,
+.rep-campo select {
+  width: 100%;
+  margin: 0;
+}
+.rep-botones {
+  display: flex;
+  gap: 0.5rem;
+}
+.rep-botones .boton {
+  width: auto;
+  padding: 0.7rem 1.2rem;
+  white-space: nowrap;
+  text-align: center;
+  text-decoration: none;
+}
+.rep-periodo {
+  margin: 0 0 0.8rem;
+  color: var(--tenue);
+}
+.rep-cifras {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+.rep-cifras p {
+  margin: 0;
+  padding: 0.9rem 1.1rem;
+  background: #fff;
+  border-radius: 1.2rem;
+  box-shadow: 0 4px 14px var(--sombra);
+  color: var(--tenue);
+  font-size: 0.9rem;
+}
+.rep-cifras b {
+  display: block;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--uva);
+}
+.rep-caja {
+  overflow-x: auto;
+  padding: 0.4rem 1.2rem 0.6rem;
+  background: #fff;
+  border-radius: 1.2rem;
+  box-shadow: 0 4px 14px var(--sombra);
+}
+.rep-tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+.rep-tabla th,
+.rep-tabla td {
+  padding: 0.7rem 0.5rem;
+  text-align: left;
+  vertical-align: middle;
+  border: 0;
+  border-bottom: 1px solid var(--borde);
+}
+.rep-tabla th {
+  color: var(--uva);
+  font-size: 0.9rem;
+}
+.rep-tabla .num {
+  width: 7rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.rep-tabla tfoot td {
+  border-bottom: 0;
+  border-top: 2px solid var(--borde);
+  font-weight: 700;
+}
+.rep-col-barra {
+  width: 38%;
+}
+.rep-barra {
+  display: block;
+  height: 0.7rem;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+.rep-barra i {
+  display: block;
+  height: 100%;
+  border-radius: 1rem;
+  background: var(--fuerte);
+}
+@media screen and (max-width: 56rem) {
+  .rep-filtros {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rep-campo:nth-of-type(3),
+  .rep-botones {
+    grid-column: 1 / -1;
+  }
+  .rep-botones {
+    flex-wrap: wrap;
+  }
+  .rep-botones .boton {
+    flex: 1;
+  }
+}
+@media screen and (max-width: 40rem) {
+  .rep-cifras {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .rep-cifras p {
+    padding: 0.7rem;
+    font-size: 0.75rem;
+  }
+  .rep-cifras b {
+    font-size: 1.5rem;
+  }
+  .rep-col-barra {
+    display: none;
+  }
+  .rep-tabla .num {
+    width: 5.4rem;
+  }
+  .rep-tabla th {
+    font-size: 0.8rem;
+  }
+  .rep-caja {
+    padding-inline: 0.6rem;
+  }
+  .tabla td.acc-u {
+    display: flex;
+  }
+}
+@media print {
+  .rep-caja,
+  .rep-cifras p {
+    box-shadow: none;
+  }
+}
+
+/* Separación de los datos personales y las credenciales de acceso. */
+.separador-u {
+  border: 0;
+  border-top: 1px solid var(--borde);
+  margin: 1.2rem 0;
+}

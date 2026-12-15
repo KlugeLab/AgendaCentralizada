@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <h1>Nueva contraseña para {{ u.username }}</h1>
+  <form method="post"
+        class="ficha">{% csrf_token %}{{ form.as_p }}<button class="boton">Guardar contraseña</button></form>
+  <p><a href="{% url 'usuarios' %}">Volver a usuarios</a></p>
+{% endblock %}

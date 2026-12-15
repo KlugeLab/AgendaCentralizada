@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block ancho %}ancho{% endblock %}
+{% block contenido %}
+  <h1 class="tit-u">Horarios</h1>
+  <div class="dos">
+    <form method="post" class="ficha-u" novalidate>
+      {% csrf_token %}
+      <h2>{% if objeto %}Editar {{ objeto }}{% else %}Crear horario{% endif %}</h2>
+      <p class="sub-u">Elige una hora en punto. El turno dura 60 minutos. Por ejemplo, de 17:00 a 18:00.</p>
+      {{ form.non_field_errors }}
+      <div class="campo-u">
+        <label for="{{ form.inicio.id_for_label }}">{{ form.inicio.label }}</label>
+        {{ form.inicio }}{{ form.inicio.errors }}
+      </div>
+      <div class="campo-u">
+        <label for="{{ form.fin.id_for_label }}">{{ form.fin.label }}</label>
+        {{ form.fin }}{{ form.fin.errors }}
+        <script>
+          document.getElementById("id_inicio").addEventListener("change", function () {
+            const h = Number(this.value.slice(0, 2));
+            if (this.value && h < 23)
+              document.getElementById("id_fin").value = String(h + 1).padStart(2, "0") + ":00";
+          });
+        </script>
+      </div>
+      <div class="campo-u">
+        <label class="check">{{ form.activo }} {{ form.activo.label }}</label>
+      </div>
+      <button class="boton">{% if objeto %}Guardar cambios{% else %}Crear horario{% endif %}</button>
+      {% if objeto %}<a class="boton boton-cancelar" href="{% url 'horarios' %}">Cancelar</a>{% endif %}
+    </form>
+    <div class="tabla">
+      <form id="varios" method="post" action="{% url 'horario_estado' %}">
+        {% csrf_token %}
+        <label><input type="checkbox" onchange="document.querySelectorAll('input[name=ids]').forEach(x=>x.checked=this.checked)"> Todos</label>
+        <button class="boton-mini" name="accion" value="activar">Activar</button>
+        <button class="boton-mini" name="accion" value="desactivar">Desactivar</button>
+      </form>
+      <table>
+        <thead>
+          <tr>
+            <th>Horario</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in lista %}
+            <tr{% if not h.activo %} class="inactivo"{% endif %}>
+              <td data-t="Horario"><label><input type="checkbox" form="varios" name="ids" value="{{ h.pk }}"> <b>{{ h }}</b></label></td>
+              <td data-t="Estado"><span class="pildora {% if h.activo %}ok{% else %}off{% endif %}">{% if h.activo %}Activo{% else %}Desactivado{% endif %}</span></td>
+              <td class="acc-u">
+                <a class="boton-mini" href="{% url 'horario_editar' h.pk %}">Editar</a>
+                <form method="post"
+                      action="{% url 'horario_eliminar' h.pk %}"
+                      onsubmit="return confirm('¿Eliminar el horario {{ h }}? Las reuniones ya registradas conservan su hora.')">
+                  {% csrf_token %}
+                  <button class="boton-mini eliminar">Eliminar</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3">Aún no hay horarios. Crea el primero.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

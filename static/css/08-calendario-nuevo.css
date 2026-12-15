@@ -1,0 +1,323 @@
+/* Calendario: diseño actual, agenda y ajustes para celular.
+   Se carga en el orden de su número (ver templates/partials/estilos.html). */
+
+/* ===== Calendario: nuevo diseño ===== */
+.c1 {
+  --fuerte: #6d5bd0;
+}
+.c2 {
+  --fuerte: #2f80d1;
+}
+.c3 {
+  --fuerte: #2e9e68;
+}
+.c4 {
+  --fuerte: #8aa30f;
+}
+.c5 {
+  --fuerte: #d6a300;
+}
+.c6 {
+  --fuerte: #e0782b;
+}
+.c7 {
+  --fuerte: #d6457a;
+}
+.c8 {
+  --fuerte: #a84fcf;
+}
+.c9 {
+  --fuerte: #3a9aa3;
+}
+.cal-cab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.cal-nav h1 {
+  font-size: 1.5rem;
+  margin: 0 0 0 0.6rem;
+  white-space: nowrap;
+}
+.cal-nav a {
+  display: grid;
+  place-items: center;
+  height: 2.4rem;
+  border-radius: 2rem;
+  background: #fff;
+  border: 1px solid var(--borde);
+  text-decoration: none;
+  font-weight: 700;
+  color: var(--uva);
+}
+.cal-nav .btn-hoy {
+  padding: 0 1.1rem;
+}
+.cal-nav .flecha {
+  width: 2.4rem;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.cal-nav a:hover {
+  background: var(--uva);
+  color: #fff;
+}
+.cal-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.cal-ctl form {
+  margin: 0;
+}
+.cal-ctl select {
+  width: auto;
+  height: 2.4rem;
+  padding: 0 1rem;
+  border-radius: 2rem;
+}
+.vistas {
+  display: flex;
+  position: static;
+  padding: 0.2rem;
+  gap: 0.15rem;
+  border-radius: 2rem;
+  background: #fff;
+  border: 1px solid var(--borde);
+  box-shadow: none;
+  justify-content: flex-start;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.vistas a {
+  padding: 0.35rem 0.95rem;
+  border-radius: 2rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--tinta);
+  white-space: nowrap;
+}
+.vistas a:hover {
+  background: var(--suave);
+}
+.vistas a.activa {
+  background: var(--uva);
+  color: #fff;
+}
+.cal-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  align-items: center;
+  margin: 0 0 0.7rem;
+  font-size: 0.9rem;
+}
+.cal-resumen span:not(.ayuda) {
+  background: #fff;
+  border: 1px solid var(--borde);
+  padding: 0.2rem 0.8rem;
+  border-radius: 2rem;
+}
+.cal-resumen b {
+  color: var(--uva);
+}
+.cal-resumen .ayuda {
+  color: var(--tenue);
+  font-size: 0.82rem;
+}
+.cal-resumen a {
+  margin-left: auto;
+  font-weight: 700;
+}
+.rejilla-caja {
+  border-radius: 1rem;
+  box-shadow: 0 2px 12px var(--sombra);
+  border-color: var(--borde);
+}
+.turno {
+  border-left: 4px solid var(--fuerte, rgba(0, 0, 0, 0.25)) !important;
+  border-radius: 0.55rem;
+}
+.tg-col,
+.mes-grid > .celda {
+  cursor: pointer;
+}
+.tg-col:hover,
+.mes-grid > .celda:hover {
+  background-color: color-mix(in srgb, var(--uva) 5%, #fff);
+}
+.tg-col.es-hoy-col:hover {
+  background-color: color-mix(in srgb, var(--uva) 8%, #fff);
+}
+.turno {
+  cursor: pointer;
+}
+.mes-grid > .celda {
+  position: relative;
+}
+.mes-grid .agregar {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  border-radius: 50%;
+  background: var(--uva);
+  color: #fff;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.mes-grid > .celda:hover .agregar,
+.mes-grid .agregar:focus {
+  opacity: 1;
+}
+.mes-grid .turno {
+  margin-bottom: 0.15rem;
+}
+.mes-grid > b {
+  background: #fafafd;
+  color: var(--tenue);
+  letter-spacing: 0.06em;
+}
+/* Agenda */
+a.fila {
+  background: #fff;
+  border-left: 5px solid var(--fuerte);
+  box-shadow: 0 1px 6px var(--sombra);
+  align-items: center;
+}
+a.fila:hover {
+  box-shadow: 0 4px 14px var(--sombra);
+}
+a.fila b {
+  min-width: 7.5rem;
+  font-size: 1.05rem;
+  color: var(--uva);
+}
+a.fila small {
+  background: color-mix(in srgb, var(--fuerte) 18%, #fff);
+  padding: 0.15rem 0.7rem;
+  border-radius: 2rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Celular y tablet */
+@media (max-width: 50rem) {
+  .cal-nav h1 {
+    font-size: 1.2rem;
+    margin-left: 0.3rem;
+  }
+  .cal-ctl {
+    width: 100%;
+  }
+  .cal-ctl select {
+    flex: 1;
+    min-width: 0;
+  }
+  .vistas {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .vistas a {
+    flex: 1;
+    text-align: center;
+    padding: 0.35rem 0.4rem;
+  }
+  .cal-resumen .ayuda {
+    display: none;
+  }
+  .cal-resumen a {
+    margin-left: 0;
+  }
+  .rejilla-caja {
+    max-height: calc(100vh - 21rem);
+    min-height: 22rem;
+  }
+  .tg {
+    --ancho-h: 2.9rem;
+    min-width: calc(var(--n) * 7.2rem + 2.9rem);
+  }
+  .tg.dia {
+    min-width: 0;
+  }
+  .tg-horas span {
+    right: 0.3rem;
+    font-size: 0.66rem;
+  }
+  .tg-col .turno {
+    font-size: 0.72rem;
+  }
+  .mes-grid {
+    min-width: 0;
+  }
+  .mes-grid > .celda,
+  .mes-grid > .vacio-dia {
+    min-height: 4.6rem;
+    padding: 0.15rem;
+  }
+  .mes-grid .turno {
+    font-size: 0 !important;
+    height: 0.5rem;
+    min-height: 0;
+    padding: 0;
+    margin: 0.12rem 0.1rem;
+    border-radius: 1rem;
+    overflow: hidden;
+    border-left-width: 0 !important;
+    background: var(--fuerte);
+  }
+  .mes-grid .turno * {
+    display: none;
+  }
+  .mes-grid .agregar {
+    display: none;
+  }
+  .mes-grid .num {
+    width: 1.6rem;
+    line-height: 1.6rem;
+    font-size: 0.8rem;
+  }
+  .mes-grid > :not(.celda) {
+    font-size: 0.62rem;
+  }
+  a.fila {
+    flex-wrap: wrap;
+    gap: 0.3rem 0.8rem;
+  }
+  a.fila b {
+    min-width: 0;
+  }
+}
+@media (min-width: 900px) {
+  main.ancho > .cal-cab,
+  main.ancho > .cal-resumen {
+    flex: none;
+  }
+}
+@media (max-width: 50rem) {
+  .tg-col .turno.estrecho b {
+    display: none;
+  }
+  .mes-grid .celda > a:not(.num):not(.agregar) {
+    display: block;
+    font-size: 0.62rem;
+    line-height: 1.1;
+    text-align: center;
+  }
+}

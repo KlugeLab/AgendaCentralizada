@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block ancho %}ancho{% endblock %}
+{% block contenido %}
+  <div class="lista-cab">
+    <div>
+      <p class="dia-nav">
+        <a href="?dia={{ anterior|date:'Y-m-d' }}{{ filtros }}">‹ Anterior</a>
+        <a href="?dia={{ hoy|date:'Y-m-d' }}{{ filtros }}">Hoy</a>
+        <a href="?dia={{ despues|date:'Y-m-d' }}{{ filtros }}">Siguiente ›</a>
+      </p>
+      <h1>{{ dia|date:"l j \d\e F" }}</h1>
+    </div>
+    <div class="cifras">
+      <p>
+        <b>{{ total }}</b>reuniones
+        {% if canceladas %}<em>({{ canceladas }} cancelada{{ canceladas|pluralize }})</em>{% endif %}
+      </p>
+      <p><b>{{ personas }}</b>personas esperadas</p>
+      <p><b>{{ ocupados }} de {{ n_equipos }}</b>distritos con reunión</p>
+      {% if efectividad is not None %}
+        <p><b>{{ efectividad }}%</b>se realizaron ({{ cerradas }} cerradas)</p>
+      {% endif %}
+      <p>
+        <b>{% if proxima %}{{ proxima.fecha_hora|time:"H:i" }}{% else %}—{% endif %}</b>
+        {% if proxima %}sigue: {{ proxima.nombre }}{% else %}sin reuniones pendientes{% endif %}
+      </p>
+    </div>
+  </div>
+  <form method="get" class="filtros no-imp">
+    <input type="date"
+           name="dia"
+           value="{{ dia|date:'Y-m-d' }}"
+           aria-label="Día"
+           onchange="this.form.submit()">
+    <select name="equipo" aria-label="Distrito" onchange="this.form.submit()">
+      <option value="">Todos los distritos</option>
+      {% for q in equipos %}
+        <option value="{{ q.pk }}"{% if equipo == q.pk|stringformat:"d" %} selected{% endif %}>{{ q }}</option>
+      {% endfor %}
+    </select>
+    <select name="agrupar" aria-label="Orden" onchange="this.form.submit()">
+      <option value="">Ordenar por hora</option>
+      <option value="equipo"{% if agrupar %} selected{% endif %}>Agrupar por distrito</option>
+    </select>
+    <input type="search"
+           name="q"
+           value="{{ q }}"
+           class="buscar"
+           placeholder="Buscar nombre, teléfono o dirección"
+           aria-label="Buscar">
+    <button class="boton">Buscar</button>
+    <span class="espacio"></span>
+    <button type="button" class="boton claro" onclick="print()">Imprimir</button>
+    <a class="boton claro" href="{% url 'excel' %}?{{ excel_qs }}">Descargar Excel</a>
+  </form>
+  <div class="solo-imp">
+    <h2>
+      Agenda del {{ dia|date:"j \d\e F \d\e Y" }}
+      {% if equipo_sel %}. {{ equipo_sel }}{% endif %}
+    </h2>
+    <p>
+      Reuniones: {{ total }}.
+      Personas esperadas: {{ personas }}.
+    </p>
+  </div>
+  {% if agrupar %}
+    {% for e, lista, n, pers in grupos %}
+      <section class="grupo">
+        <h2 class="grupo-t">
+          <span class="chip-equipo c{{ e.pk }}">{{ e.nombre }}</span>
+          Reuniones: {{ n }}. Personas: {{ pers }}
+        </h2>
+        {% include "tabla_reuniones.html" %}
+      </section>
+    {% empty %}
+      <p class="vacio-caja">No hay reuniones con estos filtros.</p>
+    {% endfor %}
+  {% elif lista %}
+    {% include "tabla_reuniones.html" %}
+  {% else %}
+    <div class="vacio-caja">
+      <p>No hay reuniones con estos filtros.</p>
+      <a class="boton boton-corto"
+         href="{% url 'nuevo' %}?fecha={{ dia|date:'Y-m-d' }}">Registrar una reunión</a>
+    </div>
+  {% endif %}
+{% endblock %}

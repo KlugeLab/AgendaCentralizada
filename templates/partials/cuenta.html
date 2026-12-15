@@ -1,0 +1,34 @@
+{# Menú de la cuenta: nombre, equipo, Mi perfil y Salir. #}
+<details class="menu">
+  <summary>
+    <span class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+    <span class="quien">
+      <span>{{ user.first_name|default:user.username }}</span>
+      <small>{% if user.is_superuser %}Administrador{% else %}Usuario{% endif %}</small>
+    </span>
+    <svg viewBox="0 0 24 24"
+         width="16"
+         height="16"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.5"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </summary>
+
+  <div class="menu-panel">
+    <p class="menu-quien">
+      <b>{{ user.first_name|default:user.username }}</b>
+      <small>Usuario: {{ user.username }}</small>
+      {% if user.perfil.equipo %}<small>{{ user.perfil.equipo }}</small>{% endif %}
+    </p>
+    <a class="item" href="{% url 'perfil' %}">Mi perfil</a>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button class="item salir">Cerrar sesión</button>
+    </form>
+  </div>
+</details>

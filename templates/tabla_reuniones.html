@@ -1,0 +1,79 @@
+<div class="tabla">
+  <table>
+    <thead>
+      <tr>
+        <th>Horario</th>
+        <th>Distrito</th>
+        <th>Nombre</th>
+        <th>Teléfono</th>
+        <th>Personas</th>
+        <th>Registró</th>
+        <th>Estado</th>
+        <th class="no-imp">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in lista %}
+        <tr class="{% if r.cancelada %}cancelada{% endif %}">
+          <td data-t="Hora">
+            <span class="hora">{{ r.fecha_hora|time:"H:i" }} a {{ r.hora_fin|time:"H:i" }}</span
+            >{% if r.cancelada %}<span class="etq-cancel">Cancelada</span>{% endif %}
+          </td>
+          <td data-t="Distrito"><span class="chip-equipo c{{ r.equipo_id }}">{{ r.equipo }}</span></td>
+          <td data-t="Nombre"><b class="nom">{{ r.nombre }}</b></td>
+          <td data-t="Teléfono">
+            {{ r.telefono }}
+            {% comment %}
+              Botones de contacto (desactivados por ahora). Para activarlos, borra las líneas
+              "comment" y "endcomment" que rodean este bloque:
+              <span class="pildoras no-imp"><a href="tel:{{ r.telefono }}">Llamar</a><a href="https://wa.me/52{{ r.telefono }}" target="_blank" rel="noopener">WhatsApp</a></span>
+            {% endcomment %}
+          </td>
+          <td data-t="Personas">{{ r.personas }}</td>
+          <td data-t="Registró">{{ r.registrado_por.first_name|default:r.registrado_por.username }}</td>
+          <td data-t="Estado">{% if r.cancelada %}—{% else %}
+            <span class="solo-imp">{{ r.get_estado_display }}</span>
+            <form method="post" action="{% url 'estado' r.pk %}" class="no-imp">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <select name="estado"
+                      class="est-sel e-{{ r.estado }}"
+                      aria-label="Estado de la reunión"
+                      onchange="this.form.submit()">
+                {% for v, n in estados %}
+                  <option value="{{ v }}"{% if r.estado == v %} selected{% endif %}>{{ n }}</option>
+                {% endfor %}
+              </select>
+            </form>
+          {% endif %}</td>
+          <td class="no-imp acc-fila">
+            <a class="boton-mini" href="{% url 'editar' r.pk %}">Editar</a>
+            <form method="post"
+                  action="{% url 'cancelar' r.pk %}"
+                  onsubmit="return confirm('{% if r.cancelada %}¿Reactivar esta reunión?{% else %}¿Cancelar la reunión de {{ r.nombre|escapejs }}? Seguirá registrada en la lista.{% endif %}')">
+              {% csrf_token %}
+              <button class="boton-mini {% if r.cancelada %}reactivar{% else %}peligro{% endif %}">{% if r.cancelada %}Reactivar{% else %}Cancelar{% endif %}</button></form>
+            {% if user.is_superuser %}
+              <form method="post"
+                    action="{% url 'eliminar' r.pk %}"
+                    onsubmit="return confirm('¿ELIMINAR para siempre la reunión de {{ r.nombre|escapejs }}? Esta acción no se puede deshacer.')">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="boton-mini eliminar">Eliminar</button></form>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% comment %}
+    Columnas que se quitaron de la lista del día (para volver a mostrarlas):
+     - En <thead> agrega:  <th>Dirección</th>  y  <th>Notas</th>
+     - En cada fila agrega:
+         <td data-t="Dirección">{{ r.direccion }}</td>
+         <td data-t="Notas">{{ r.notas|default:"—" }}</td>
+     - Botón de mapa (opcional), dentro de la celda de dirección:
+         <span class="pildoras no-imp"><a href="https://www.google.com/maps/search/?api=1&query={{ r.direccion|urlencode }}" target="_blank" rel="noopener">Ver mapa</a></span>
+    La dirección y las notas se siguen viendo en la ficha del calendario y en el Excel.
+  {% endcomment %}

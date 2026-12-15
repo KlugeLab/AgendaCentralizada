@@ -1,0 +1,379 @@
+/* Usuarios (primera versión) y pantalla de inicio de sesión.
+   Se carga en el orden de su número (ver templates/partials/estilos.html). */
+
+/* Usuarios */
+.cuenta {
+  color: #fff;
+  margin-left: auto;
+  margin-right: 1rem;
+}
+.cuenta a {
+  color: #fff;
+  margin-right: 0.8rem;
+  font-weight: 700;
+}
+.nota {
+  text-align: center;
+}
+.dos {
+  display: grid;
+  grid-template-columns: minmax(18rem, 24rem) 1fr;
+  gap: 1.2rem;
+  align-items: start;
+}
+.dos .ficha {
+  margin: 0;
+  width: 100%;
+}
+.acciones-u {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.acciones-u form {
+  margin: 0;
+}
+.ficha h2 {
+  margin-top: 1rem;
+}
+.ficha input[type="checkbox"] {
+  width: auto;
+}
+@media (max-width: 50rem) {
+  .dos {
+    grid-template-columns: 1fr;
+  }
+}
+.acciones-u .enlace {
+  color: var(--uva);
+}
+
+/* Inicio de sesión */
+.lg-body {
+  background: #fff;
+}
+.lg {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+}
+
+/* Panel de marca: el morado de siempre, con una cuadrícula de horas muy tenue
+   y un brillo menta que da profundidad. */
+.lg-marca {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(42rem 30rem at 105% -10%, color-mix(in srgb, var(--menta) 38%, transparent), transparent 70%),
+    radial-gradient(30rem 24rem at -10% 110%, color-mix(in srgb, var(--uva) 60%, #ff7ab8 40%), transparent 70%),
+    linear-gradient(160deg, var(--uva) 0%, var(--uva-osc) 100%);
+  color: #fff;
+  padding: 3rem clamp(2rem, 6vw, 6rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.2rem;
+}
+.lg-marca::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 4rem),
+    repeating-linear-gradient(to right, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 4rem);
+  mask-image: linear-gradient(115deg, #000 10%, transparent 75%);
+}
+.lg-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.lg-logo span {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(var(--menta) 0 30%, #fff 30%);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+}
+.lg-marca h1 {
+  font-size: clamp(2.2rem, 4.2vw, 3.9rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  font-variation-settings: "opsz" 96;
+  margin: 0.8rem 0 0;
+  max-width: 17ch;
+  text-wrap: balance;
+}
+.lg-texto {
+  font-size: 1.15rem;
+  max-width: 34rem;
+  margin: 0;
+  color: var(--suave);
+}
+
+/* La agenda del día: el momento llamativo de la pantalla. */
+.lg-agenda {
+  --fila: 3.7rem;
+  margin-top: 1.4rem;
+  max-width: 30rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border-radius: 1.2rem;
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.28);
+  transform: rotate(-1.5deg);
+}
+.lg-hoy {
+  margin: 0 0 0.8rem;
+  font-weight: 700;
+  color: var(--menta);
+}
+.lg-hoy::first-letter {
+  text-transform: uppercase;
+}
+.lg-dia {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.2rem 1fr 1fr;
+  grid-template-rows: repeat(5, var(--fila));
+  column-gap: 0.45rem;
+  background: repeating-linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 0.14) 0 1px,
+      transparent 1px var(--fila)
+    )
+    3.2rem 0 / 100% 100% no-repeat;
+}
+.lg-h {
+  grid-column: 1;
+  font-size: 0.8rem;
+  line-height: 1;
+  color: rgb(255 255 255 / 0.7);
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-0.1rem);
+}
+.lg-h:nth-child(1) { grid-row: 1; }
+.lg-h:nth-child(2) { grid-row: 2; }
+.lg-h:nth-child(3) { grid-row: 3; }
+.lg-h:nth-child(4) { grid-row: 4; }
+.lg-h:nth-child(5) { grid-row: 5; }
+.lg-tarjetas {
+  display: contents;
+}
+.lg-tarjetas div {
+  margin: 0.25rem 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.7rem;
+  border-left: 4px solid var(--fuerte);
+  color: var(--tinta);
+  font-size: 0.92rem;
+  line-height: 1.3;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.18);
+  animation: lg-agendar 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation-delay: calc(0.35s + var(--i) * 0.28s);
+}
+.lg-tarjetas b {
+  display: block;
+  font-size: 0.8rem;
+}
+.lg-tarjetas small {
+  display: block;
+  color: var(--tenue);
+}
+.lg-tarjetas .c1 { grid-column: 2; grid-row: 1 / span 2; }
+.lg-tarjetas .c2 { grid-column: 3; grid-row: 1; }
+.lg-tarjetas .c2 small { display: none; } /* una hora: solo cabe hora y nombre */
+.lg-tarjetas .c4 { grid-column: 2 / 4; grid-row: 4 / span 2; }
+
+/* Línea de "ahora" (10:30) que late suavemente. */
+.lg-ahora {
+  position: absolute;
+  left: 2.9rem;
+  right: 0;
+  top: calc(var(--fila) * 1.5);
+  height: 2px;
+  background: var(--menta);
+  box-shadow: 0 0 12px var(--menta);
+  animation: lg-entrar 0.5s ease 1.4s both;
+}
+.lg-ahora::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--menta);
+  animation: lg-latido 2s ease-in-out 2s infinite;
+}
+@keyframes lg-agendar {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem) scale(0.96);
+  }
+}
+@keyframes lg-entrar {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+@keyframes lg-latido {
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--menta) 0%, transparent);
+    transform: scale(1.15);
+  }
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--menta) 60%, transparent);
+  }
+}
+
+/* Formulario */
+.lg-form {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background:
+    radial-gradient(28rem 20rem at 100% 100%, color-mix(in srgb, var(--menta) 22%, transparent), transparent 70%),
+    var(--fondo);
+}
+.lg-form form {
+  width: min(100%, 26rem);
+  background: #fff;
+  padding: 2.4rem 2.2rem;
+  border-radius: 1.4rem;
+  border: 1px solid color-mix(in srgb, var(--uva) 10%, white);
+  box-shadow:
+    0 1px 2px var(--sombra),
+    0 24px 60px var(--sombra);
+}
+.lg-form h2 {
+  font-size: 2.2rem;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0;
+}
+.lg-sub {
+  margin: 0.4rem 0 1.4rem;
+  color: var(--tenue);
+}
+.lg-form label {
+  display: block;
+  margin: 1rem 0 0.35rem;
+  font-weight: 700;
+}
+.lg-form input {
+  padding: 0.85rem 0.95rem;
+  border-width: 1.5px;
+  background: color-mix(in srgb, var(--uva) 3%, white);
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+.lg-form input:hover {
+  border-color: color-mix(in srgb, var(--uva) 45%, white);
+}
+.lg-form input:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--uva);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--menta) 55%, transparent);
+}
+.lg-clave {
+  position: relative;
+}
+.lg-clave input {
+  padding-right: 5.5rem;
+}
+.lg-clave button {
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--uva);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.4rem 0.6rem;
+}
+.lg-clave button:hover {
+  background: var(--fondo);
+}
+.lg-clave button:focus-visible,
+.lg-form .boton:focus-visible {
+  outline: 3px solid var(--menta);
+  outline-offset: 2px;
+}
+.lg-form .boton {
+  margin-top: 1.8rem;
+  padding: 1rem;
+  font-size: 1.05rem;
+  background: linear-gradient(135deg, var(--uva), var(--uva-osc));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--uva) 35%, transparent);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.lg-form .boton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px color-mix(in srgb, var(--uva) 45%, transparent);
+}
+.lg-form .boton:active {
+  transform: translateY(0);
+}
+.lg-form .nota {
+  margin: 1.2rem 0 0;
+  color: var(--tenue);
+  font-size: 0.95rem;
+}
+.lg-error {
+  background: #fde6e6;
+  color: #8a1c1c;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.7rem;
+  border-left: 4px solid #c43c3c;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-tarjetas div,
+  .lg-ahora,
+  .lg-ahora::before {
+    animation: none;
+  }
+  .lg-form input,
+  .lg-form .boton {
+    transition: none;
+  }
+}
+@media (max-width: 50rem) {
+  .lg {
+    grid-template-columns: 1fr;
+  }
+  .lg-marca {
+    padding: 1.5rem;
+    gap: 0.6rem;
+  }
+  .lg-marca h1 {
+    font-size: 1.7rem;
+    margin: 0.4rem 0 0;
+  }
+  .lg-texto,
+  .lg-agenda {
+    display: none;
+  }
+  .lg-form {
+    padding: 1rem;
+    align-items: start;
+  }
+  .lg-form form {
+    padding: 1.8rem 1.4rem;
+  }
+}

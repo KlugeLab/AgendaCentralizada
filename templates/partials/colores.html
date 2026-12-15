@@ -1,0 +1,67 @@
+{# Panel para elegir el color del sistema (lo maneja tema.js). #}
+<details class="menu">
+  <summary aria-label="Cambiar colores">
+    <svg viewBox="0 0 24 24"
+         width="20"
+         height="20"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         aria-hidden="true">
+      <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.4-1.2.4-2.4 1.7-2.4H17a4 4 0 0 0 4-4C21 6.9 17 3 12 3z" />
+      <circle cx="7.5" cy="11" r="1" /><circle cx="10.5" cy="7" r="1" /><circle cx="15.5" cy="7.5" r="1" />
+    </svg><span class="solo-pc">Colores</span>
+  </summary>
+  <div class="menu-panel">
+    <p class="menu-tit">Color del sistema</p>
+    <div class="muestras" id="muestras">
+      <button type="button"
+              data-color="#4b2e83"
+              style="--m:#4b2e83"
+              aria-label="Morado"
+              title="Morado"></button>
+      <button type="button"
+              data-color="#1f5fbf"
+              style="--m:#1f5fbf"
+              aria-label="Azul"
+              title="Azul"></button>
+      <button type="button"
+              data-color="#0f7f8c"
+              style="--m:#0f7f8c"
+              aria-label="Turquesa"
+              title="Turquesa"></button>
+      <button type="button"
+              data-color="#1b7f5c"
+              style="--m:#1b7f5c"
+              aria-label="Verde"
+              title="Verde"></button>
+      <button type="button"
+              data-color="#b45309"
+              style="--m:#b45309"
+              aria-label="Naranja"
+              title="Naranja"></button>
+      <button type="button"
+              data-color="#a3243b"
+              style="--m:#a3243b"
+              aria-label="Vino"
+              title="Vino"></button>
+      <button type="button"
+              data-color="#b83280"
+              style="--m:#b83280"
+              aria-label="Rosa"
+              title="Rosa"></button>
+      <button type="button"
+              data-color="#3b4252"
+              style="--m:#3b4252"
+              aria-label="Grafito"
+              title="Grafito"></button>
+    </div>
+    <label class="otro">
+      Elegir otro color
+      <input type="color" id="tema-color" value="#4b2e83">
+    </label>
+    <button type="button" class="item" id="tema-reset">Volver al color original</button>
+  </div>
+</details>
