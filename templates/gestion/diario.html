@@ -1,0 +1,14 @@
+{% extends 'gestion/base.html' %}
+{% block acciones %}<a class="boton linea" href="?{{ filtros }}&amp;csv=1">Exportar CSV</a><button type="button" onclick="print()">Imprimir</button>{% endblock %}
+{% block contenido %}
+<p>Se agrupa por fecha de llamada en Mérida. Cuando una cita cambia o se cancela, el reporte conserva la fecha que se acordó en esa llamada.</p>
+<form class="filtros"><label>Desde<input type="date" name="desde" value="{{ desde|date:'Y-m-d' }}" required></label><label>Hasta<input type="date" name="hasta" value="{{ hasta|date:'Y-m-d' }}" required></label>
+{% include 'gestion/filtro.html' %}<label>Asesora<select name="asesora"><option value="">Todas</option>{% for a in agentes %}<option value="{{ a.pk }}" {% if request.GET.asesora == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.username }}</option>{% endfor %}</select></label><button>Aplicar</button></form>
+<div class="metricas"><div><strong>{{ totales.llamadas }}</strong>Llamadas</div><div><strong>{{ totales.nuevas }}</strong>Citas nuevas</div><div><strong>{{ totales.cambios }}</strong>Reagendadas</div><div><strong>{{ totales.agendadas }}</strong>Total agendado</div></div>
+<div class="dos"><section class="panel"><h2>Actividad por día</h2><p class="leyenda"><i></i> Llamadas <i></i> Citas y reagendas</p>
+{% for d in dias %}<div class="dia"><span>{{ d.dia|date:"d M" }}</span><div class="barras"><i style="width:{{ d.ancho }}%"></i><i style="width:{{ d.parte }}%"></i></div><b aria-label="llamadas y agendadas">{{ d.llamadas }} / {{ d.agendadas }}</b></div>{% endfor %}</section>
+<section class="panel"><h2>Por asesora y distrito</h2>
+{% for d in detalle %}<div class="fila"><div><strong>{{ d.usuario__username }}</strong> · {{ d.equipo__nombre }}<small>{{ d.dia|date:"d M Y" }} · {{ d.llamadas }} llamadas · {{ d.nuevas }} nuevas · {{ d.cambios }} reagendadas</small></div></div>{% empty %}<p>Sin actividad.</p>{% endfor %}</section></div>
+<section class="panel"><h2>Lo acordado en cada llamada</h2>
+{% for l in lista %}<div class="fila"><div class="crece"><strong>#{{ l.pk }} · {{ l.fecha|date:"d M Y · H:i" }}</strong><small>{{ l.usuario.username }} · {{ l.equipo }} · {{ l.get_resultado_display }}</small></div><div>Para {{ l.inicio_agendado|date:"d M Y · H:i" }}{% if coordina and l.cita_id %} · <a href="{% url 'gestion:cita' l.cita_id %}">Cita #{{ l.cita_id }}</a>{% endif %}</div></div>{% empty %}<p>No se registraron citas por llamada en el periodo.</p>{% endfor %}
+</section>{% endblock %}

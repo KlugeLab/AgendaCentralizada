@@ -1,0 +1,35 @@
+{% extends 'gestion/base.html' %}
+{% block campo %}{% include 'gestion/recursos_campo.html' %}{% endblock %}
+{% block acciones %}<a href="{% url 'gestion:citas' %}">← Citas</a>{% endblock %}
+{% block contenido %}
+<div class="dos"><div>
+<section class="panel"><div class="sub"><h2>{{ r.titulo|default:r.nombre }}</h2>{% include 'gestion/estado.html' %}</div>
+<p>{{ r.equipo }} · {% if r.por_reagendar %}Fecha anterior · {% endif %}{{ r.fecha_hora|date:"l j \d\e F Y" }}</p>
+<h2>{{ r.fecha_hora|date:"H:i" }} – {{ r.hora_fin|time:"H:i" }}</h2>
+<p>{{ r.nombre }} · {{ r.telefono }}<br>{{ r.personas }} asistentes previstos · {{ r.asistentes.count }} registrados</p>
+<p>{{ r.direccion }}</p>{% if r.notas %}<p>{{ r.notas }}</p>{% endif %}
+{% if not r.cancelada and not r.por_reagendar %}
+{% if admin or rol == 'distrito' %}<div class="acciones"><a class="boton" href="{% url 'gestion:asistencia' r.pk %}">Registrar asistencia</a>
+<a class="boton linea" href="{% url 'gestion:imprimir' r.pk %}" target="_blank">Lista para imprimir</a></div>{% endif %}
+{% elif r.por_reagendar %}<p class="aviso">{% if en_cola %}El contacto está en la lista de llamadas para reagendar.{% else %}La cita ya no ocupa horario. Revisa la validación, el distrito y los permisos del contacto antes de llamar.{% endif %}</p>{% endif %}
+{% if not r.cancelada %}<hr><h2>Seguimiento</h2>
+<form method="post" class="acciones">{% csrf_token %}<input type="hidden" name="revision" value="{{ r.revision }}">
+{% if not r.por_reagendar %}{% if r.estado != 'realizada' %}<button value="validar" name="accion">Validar cita</button>{% endif %}
+<button class="linea" name="accion" value="pendiente" data-confirmar="¿Liberar el horario y dejar la cita pendiente de reagendar?">Dejar pendiente</button>{% endif %}
+<button class="peligro" name="accion" value="cancelar" data-confirmar="¿Cancelar esta cita y liberar su horario?">Cancelar cita</button></form>{% endif %}</section>
+{% include 'gestion/galeria.html' with tipo_foto='cita' %}
+<section class="panel"><h2>Ubicación de la cita</h2><p><a href="https://www.google.com/maps/search/?api=1&amp;query={{ r.direccion|urlencode }}%2C%20Yucat%C3%A1n" rel="noreferrer" target="_blank">Buscar dirección en Google Maps ↗</a></p>
+{% if punto %}<p><a href="https://www.google.com/maps/search/?api=1&amp;query={{ punto|urlencode }}" target="_blank" rel="noreferrer">Ver coordenadas guardadas ↗</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ punto|urlencode }}" target="_blank" rel="noreferrer">Cómo llegar ↗</a></p>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ r.revision }}">
+{% include 'gestion/campos.html' with form=ubicacion %}
+<p id="aviso-geo">Usa el GPS solo si estás en el lugar de la cita. También puedes introducir las coordenadas manualmente.</p>
+<div class="acciones"><button class="linea" id="gps" type="button">Usar mi ubicación</button><button name="accion" value="ubicar">Guardar ubicación</button></div></form></section></div>
+<aside><details class="panel" {% if reserva.errors %}open{% endif %}><summary>{% if coordina %}Editar o reagendar{% else %}Reagendar cita{% endif %}</summary>
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ r.revision }}">
+{% include 'gestion/campos.html' with form=reserva %}
+<footer><button name="accion" value="reservar">Guardar cita</button></footer></form></details>
+<section class="panel"><h2>Historial de la cita</h2>{% for h in cambios %}
+<div class="fila"><div><strong>{{ h.accion }}</strong><small>{{ h.fecha|date:"d M Y · H:i" }} · {{ h.usuario.username }}</small>
+{% if h.nuevo %}<small>Programada para {{ h.nuevo|date:"d M Y · H:i" }}</small>{% endif %}</div></div>
+{% empty %}<p>Sin cambios registrados.</p>{% endfor %}</section></aside></div>
+{% endblock %}

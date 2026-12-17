@@ -1,0 +1,15 @@
+{% extends 'gestion/base.html' %}
+{% block acciones %}<a href="{% url 'gestion:cola' %}">← Lista de llamadas</a>{% endblock %}
+{% block contenido %}
+<div class="dos inversa"><aside><section class="panel">
+{% if pendiente %}<span class="pildora ambar">Pendiente de reagendar</span>{% endif %}
+<h2>{{ c.nombre }}</h2><p>{{ c.celular }} · {{ c.equipo }}</p><p>{{ c.direccion }} · {{ c.municipio }}</p>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query={{ c.direccion|urlencode }}%2C%20{{ c.municipio|urlencode }}%2C%20Yucat%C3%A1n" target="_blank" rel="noreferrer">Ver dirección en Google Maps ↗</a></p>
+<div class="acciones"><a class="boton" href="tel:+52{{ c.celular }}">Llamar</a>{% if c.whatsapp %}<a class="boton linea" href="https://wa.me/52{{ c.celular }}" rel="noreferrer" target="_blank">Abrir chat en WhatsApp ↗</a>{% endif %}</div>
+<p>El botón abre el marcador del dispositivo. El chat permite iniciar la llamada manualmente si tu aplicación lo admite. Registra el resultado al terminar.</p></section>
+<section class="panel"><h2>Últimas llamadas</h2>{% for l in hist %}<p>{{ l.fecha|date:"d M Y · H:i" }}<br>{{ l.get_resultado_display }} · {{ l.usuario.username }}<br>{{ l.nota }}</p>{% empty %}<p>Todavía no hay llamadas registradas.</p>{% endfor %}</section></aside>
+<form class="panel" method="post" id="llamada">{% csrf_token %}
+<h2>Resultado de la llamada</h2>{% include 'gestion/campos.html' %}
+<fieldset id="reservar"><hr><h2>{% if pendiente %}Reagendar{% else %}Agendar{% endif %} cita</h2>{% include 'gestion/campos.html' with form=reserva %}</fieldset>
+<footer><button>Registrar resultado</button></footer></form></div>
+{% endblock %}

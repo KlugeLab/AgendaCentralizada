@@ -1,0 +1,7 @@
+<!doctype html><html lang="es-MX"><meta charset="utf-8"><title>Asistencia · Cita {{ r.pk }}</title>
+<style>@page{size:letter;margin:12mm}body{font:11pt Arial,sans-serif;color:#182033;max-width:190mm;margin:auto}h1{font-size:19pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #718096;padding:1mm;font-size:10pt}td{height:8mm}button{padding:10px}@media print{button{display:none}}</style>
+<button onclick="print()">Imprimir o guardar en PDF</button>
+<h1>Registro de asistencia</h1><p>Cita #{{ r.pk }} · {{ r.equipo }} · {{ r.fecha_hora|date:"d/m/Y H:i" }} · Hoja _____</p>
+<p>Escribe en letra de molde, una persona por fila. El teléfono es opcional. La asistencia por sí sola no autoriza llamadas ni mensajes.</p>
+<table><thead><tr><th>#</th><th style="width:29%">Nombre(s)</th><th>Primer apellido</th><th>Segundo apellido</th><th>Celular</th><th>¿Cita?<br>Sí / No</th></tr></thead><tbody>
+{% for i in lineas %}<tr><td>{{ i }}</td><td></td><td></td><td></td><td></td><td></td></tr>{% endfor %}</tbody></table></html>

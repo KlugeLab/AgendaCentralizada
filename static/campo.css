@@ -1,0 +1,670 @@
+/* Herramientas de campo comunes al sitio y al paquete local. */
+.atlas7,
+.foto7,
+.visor7 {
+  --acento: #613ed3;
+  --borde: #e2e3ee;
+  --texto: #22253b;
+  --gris: #646b83;
+  --leve: #f3f0ff;
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--texto);
+  font-size: 1rem;
+  line-height: 1.45;
+  min-width: 0;
+}
+:is(.atlas7, .foto7, .visor7) button {
+  cursor: pointer;
+  letter-spacing: normal;
+  box-shadow: none;
+  text-transform: none;
+  outline-offset: 3px;
+}
+:is(.atlas7, .foto7, .visor7) button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+:is(.atlas7, .foto7, .visor7) svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke-width: 1.9;
+}
+:is(.atlas7, .foto7, .visor7) .btn7,
+.atlas7 .m7reset {
+  color: var(--texto);
+  background: white;
+  border: 1px solid #d9daea;
+  border-radius: 9px;
+  min-height: 41px;
+  padding: 9px 14px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font:
+    600 0.9rem/1.3 Inter,
+    system-ui;
+  white-space: normal;
+  text-decoration: none;
+}
+:is(.atlas7, .foto7, .visor7) .btn7:hover,
+.atlas7 .m7reset:hover {
+  background: #f8f7ff;
+  border-color: #aea1e4;
+}
+:is(.atlas7, .foto7, .visor7) .fuerte7 {
+  background: var(--acento);
+  color: white;
+  border-color: var(--acento);
+}
+:is(.atlas7, .foto7, .visor7) .fuerte7:hover {
+  background: #492bb6;
+}
+.visor7 .rojo7 {
+  background: #fff3f4;
+  color: #aa2039;
+  border-color: #ffd5dc;
+}
+.atlas7 .m7top,
+.m7fields,
+.m7detalle,
+.f7enc,
+.f7acciones,
+.m7acciones,
+.m7barra,
+.m7otras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.atlas7 .m7top {
+  margin-bottom: 18px;
+  align-items: flex-end;
+}
+.m7fields {
+  justify-content: flex-start;
+}
+.atlas7 .m7fields label {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 0.88rem;
+  font-weight: 590;
+}
+.atlas7 .m7fields input,
+.atlas7 .m7fields select {
+  height: 42px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  border: 1px solid #d9daea;
+  background: #fff;
+  color: var(--texto);
+  border-radius: 9px;
+  padding: 0 11px;
+  font-size: 0.92rem;
+  box-shadow: none;
+}
+.atlas7 .m7fields select {
+  appearance: none;
+  padding-right: 38px;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg width='16' height='16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23646b83' stroke-width='1.6'/%3E%3C/svg%3E")
+    no-repeat right 11px center;
+}
+.atlas7 .m7segment {
+  display: flex;
+  padding: 3px;
+  background: #ececf6;
+  border-radius: 10px;
+  gap: 2px;
+}
+.atlas7 .m7segment button,
+.atlas7 .m7otras button {
+  background: transparent;
+  color: #4e536a;
+  border: none;
+  font:
+    600 0.875rem/1.2 Inter,
+    system-ui;
+  flex: 1 1 auto;
+  min-height: 35px;
+  border-radius: 8px;
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+.atlas7 .m7segment button[aria-pressed="true"],
+.atlas7 .m7otras button[aria-pressed="true"] {
+  color: var(--acento);
+  background: white;
+  box-shadow: 0 2px 5px #30206d18;
+}
+.m7stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 17px;
+}
+.m7stats > div,
+.atlas7 .m7panel,
+.foto7 {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 15px;
+  box-shadow: 0 2px 5px #242a4d03;
+}
+.m7stats > div {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 16px;
+  font-size: 0.875rem;
+  font-weight: 510;
+  color: var(--gris);
+}
+.m7stats > div strong {
+  display: block;
+  color: var(--texto);
+  font-size: 1.52rem;
+  line-height: 1.3;
+  font-weight: 710;
+  letter-spacing: -0.04em;
+}
+.atlas7 .m7stats svg {
+  color: #6742d7;
+  padding: 10px;
+  background: #f0ecff;
+  border-radius: 13px;
+  width: 42px;
+  height: 42px;
+}
+.m7stats > div:nth-child(2) svg {
+  background: #e0f7f1;
+  color: #128075;
+}
+.m7stats > div:nth-child(3) svg {
+  background: #fff2db;
+  color: #af620e;
+}
+.m7stats > div:nth-child(4) svg {
+  background: #e9f1ff;
+  color: #2962c6;
+}
+.m7grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.35fr) minmax(296px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.m7panel {
+  min-width: 0;
+  overflow: hidden;
+}
+.m7frame {
+  position: relative;
+  isolation: isolate;
+}
+.m7lienzo {
+  position: relative;
+  z-index: 0;
+  height: clamp(370px, 51vh, 655px);
+  background: #e9efef;
+  overflow: hidden;
+  width: 100%;
+}
+.atlas7 .m7lienzo.leaflet-container {
+  background-color: #e6edee;
+  line-height: 1.4;
+  font-family: inherit;
+  text-align: left;
+}
+.atlas7 .leaflet-container img.leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+  border: none;
+  filter: saturate(0.64) brightness(1.01);
+}
+.atlas7 .leaflet-control-zoom a {
+  font-size: 22px;
+  display: block;
+  text-decoration: none;
+}
+.atlas7 .leaflet-control-attribution a {
+  display: inline;
+  text-decoration: underline;
+  color: #225579;
+}
+.atlas7 .m7reset {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  box-shadow: 0 2px 6px #26375125;
+  min-height: 35px;
+  padding: 7px 11px;
+}
+.atlas7 .m7reset svg {
+  width: 15px;
+  height: 15px;
+}
+.m7pin {
+  display: grid;
+  place-items: center;
+  height: 29px;
+  width: 29px;
+  position: relative;
+  border: 2.5px solid white;
+  border-radius: 50%;
+  left: 2px;
+  top: 3px;
+  color: white;
+  font-weight: 730;
+  font-size: 0.875rem;
+  line-height: 1;
+  box-shadow: 0 2px 6px #07143167;
+  transition: transform 0.16s;
+}
+.m7pin:before {
+  position: absolute;
+  content: "";
+  width: 9px;
+  height: 9px;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  background: inherit;
+  border-right: 2.5px solid white;
+  border-bottom: 2.5px solid white;
+}
+.m7pin:empty:after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: white;
+}
+.m7marca:hover .m7pin,
+.m7actual .m7pin {
+  transform: scale(1.19) translateY(-3px);
+  outline: 3px solid #262044;
+  outline-offset: 1px;
+}
+.atlas7 .m7vacio {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 88%;
+  padding: 12px 16px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px #13173c24;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+  min-width: 220px;
+}
+.atlas7 .m7leyenda {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  padding: 12px 16px;
+}
+.atlas7 .m7leyenda:empty {
+  display: none;
+}
+.atlas7 .m7leyenda button,
+.atlas7 .m7acciones button:not(.btn7),
+.m7acciones a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font:
+    600 0.87rem/1.45 Inter,
+    system-ui;
+  min-height: 24px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--acento);
+  border-radius: 0;
+  text-align: left;
+  text-decoration: none;
+}
+.atlas7 .m7leyenda button {
+  color: #414761;
+  font-weight: 500;
+  gap: 7px;
+}
+.atlas7 .m7leyenda button:hover,
+.atlas7 .m7acciones button:not(.btn7):hover,
+.m7acciones a:hover {
+  text-decoration: underline;
+}
+.atlas7 :is(.m7leyenda, .m7nom) i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.atlas7 .m7detalle {
+  padding: 16px 18px;
+  font-size: 0.91rem;
+  overflow-wrap: anywhere;
+  background: #f9f8ff;
+  border-bottom: 1px solid var(--borde);
+}
+.m7detalle strong {
+  font-size: 1rem;
+}
+.m7otras {
+  flex-basis: 100%;
+  justify-content: flex-start;
+  gap: 4px;
+}
+.atlas7 .m7otras button {
+  flex: 0 0 auto;
+  padding: 6px;
+}
+.atlas7 .m7lista {
+  padding: 17px;
+  display: flex;
+  flex-direction: column;
+}
+.atlas7 .m7barra {
+  margin-bottom: 12px;
+}
+.atlas7 .m7barra h2,
+.foto7 .f7enc h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 670;
+  font-size: 1.1rem;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.m7barra > span,
+.f7enc > span {
+  background: var(--leve);
+  color: var(--acento);
+  border-radius: 20px;
+  font-weight: 650;
+  font-size: 0.85rem;
+  padding: 3px 10px;
+}
+.atlas7 .m7rows {
+  max-height: clamp(318px, 46vh, 605px);
+  overflow: auto;
+  margin: 10px -11px -10px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.m7rows p {
+  padding: 10px;
+}
+.atlas7 .m7row {
+  border-bottom: 1px solid var(--borde);
+  padding: 11px 12px 10px;
+}
+.atlas7 .m7row:hover,
+.atlas7 .m7row.m7sel {
+  background: #f5f3ff;
+  border-radius: 9px;
+}
+.atlas7 .m7row > button {
+  background: none;
+  border: none;
+  display: grid;
+  justify-items: start;
+  width: 100%;
+  text-align: left;
+  padding: 0;
+  font:
+    500 0.86rem/1.45 Inter,
+    system-ui;
+  color: var(--gris);
+  gap: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.m7row > button strong {
+  color: var(--texto);
+  font-size: 0.98rem;
+  font-weight: 670;
+}
+.m7row > button span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.m7row > button .m7nom {
+  font-weight: 620;
+  font-size: 0.84rem;
+  color: #464a65;
+}
+.atlas7 .m7row .m7acciones {
+  margin-top: 6px;
+}
+.atlas7 .m7acciones svg,
+.atlas7 .m7row > button span svg {
+  height: 15px;
+  width: 15px;
+}
+.atlas7 .m7pie,
+.foto7 .f7ayuda {
+  font-size: 0.87rem;
+  color: var(--gris);
+  margin: 13px 0 0;
+  line-height: 1.55;
+}
+.aviso7,
+.f7aviso {
+  margin: 12px 0;
+  padding: 10px 13px;
+  font-size: 0.91rem;
+  background: #fff3d9;
+  color: #854510;
+  border-radius: 10px;
+}
+.foto7 {
+  padding: 20px;
+  margin: 0 0 18px;
+  break-inside: avoid;
+}
+.foto7 [hidden] {
+  display: none !important;
+}
+.foto7 .f7enc h2 svg {
+  color: var(--acento);
+  width: 21px;
+  height: 21px;
+}
+.foto7 p {
+  font-size: 0.94rem;
+  color: #545973;
+  margin: 12px 0;
+  line-height: 1.55;
+}
+.f7acciones {
+  justify-content: flex-start;
+}
+.f7cam video {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #171728;
+  margin: 8px 0 14px;
+}
+.f7cola {
+  background: #f6f5fb;
+  padding: 14px;
+  border-radius: 12px;
+  margin-top: 15px;
+}
+.f7grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(122px, 100%), 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.f7mini {
+  position: relative;
+  overflow: hidden;
+  border-radius: 11px;
+  aspect-ratio: 4/3;
+}
+.f7mini button:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: #efeff8;
+}
+.f7mini img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.f7mini button.f7borrar,
+.f7mini span {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  color: white;
+  background: #191736bd;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  width: 31px;
+  height: 31px;
+  min-height: 0;
+}
+.visor7 {
+  inset: 0;
+  margin: auto;
+  padding: 18px;
+  border-radius: 17px;
+  border: 0;
+  max-width: min(960px, 94vw);
+  max-height: 94dvh;
+  overflow: auto;
+  background: white;
+}
+.visor7::backdrop {
+  background: #15142bc2;
+}
+.visor7 > img {
+  display: block;
+  max-height: 66dvh;
+  max-width: 100%;
+  margin: 12px auto;
+  border-radius: 9px;
+}
+.visor7 .f7acciones {
+  justify-content: center;
+}
+@media (max-width: 1080px) {
+  .m7stats {
+    gap: 8px;
+  }
+  .m7stats > div {
+    gap: 9px;
+    padding: 12px;
+  }
+  .atlas7 .m7stats svg {
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+  }
+  .m7stats > div span {
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 820px) {
+  .m7grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m7lienzo {
+    height: clamp(310px, 46vh, 450px);
+  }
+  .m7stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .atlas7 .m7rows {
+    max-height: 450px;
+  }
+  .m7stats > div strong {
+    font-size: 1.29rem;
+  }
+}
+@media (max-width: 520px) {
+  .atlas7 .m7top,
+  .m7fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .m7fields,
+  .m7fields label:nth-child(3),
+  .m7top .m7segment {
+    grid-column: 1/-1;
+  }
+  .atlas7 .m7fields input,
+  .atlas7 .m7fields select {
+    padding-left: 7px;
+    font-size: 1rem;
+    width: 100%;
+  }
+  .atlas7 .m7segment button {
+    padding: 6px 7px;
+  }
+  .m7stats > div {
+    gap: 7px;
+    padding: 10px 8px;
+  }
+  .atlas7 .m7stats svg {
+    padding: 6px;
+    width: 31px;
+    height: 31px;
+  }
+  .m7stats > div span {
+    font-size: 0.8rem;
+  }
+  .foto7 {
+    padding: 15px;
+  }
+  .foto7 .f7acciones button {
+    flex: 1;
+    padding: 9px;
+    font-size: 0.87rem;
+  }
+  .f7grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .visor7 {
+    padding: 12px;
+  }
+}
+@media print {
+  .foto7,
+  .visor7,
+  .atlas7 .m7reset,
+  .atlas7 .m7acciones {
+    display: none !important;
+  }
+  .atlas7 .m7rows {
+    max-height: none;
+  }
+}

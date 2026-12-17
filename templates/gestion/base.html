@@ -1,0 +1,32 @@
+{% load static %}<!doctype html>
+<html lang="es-MX"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><meta name="theme-color" content="#5232b7">
+<title>{{ titulo }} · Agenda Centralizada</title>
+<link rel="icon" href="{% static 'favicon.svg' %}"><link rel="stylesheet" href="{% static 'gestion.css' %}?v=6">
+<script defer src="{% static 'gestion.js' %}?v=6"></script>{% block campo %}{% endblock %}</head>
+<body><header><div class="ancho barra">
+<a class="marca" href="/"><img src="{% static 'favicon.svg' %}" alt="">Agenda Centralizada</a>
+<div class="sesion"><div><a href="{% url 'gestion:perfil' %}">{{ user.first_name|default:user.username }}</a><small>{{ tipo }}{% if distrito %} · {{ distrito }}{% endif %}</small></div>
+<form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="linea">Cerrar sesión</button></form></div>
+</div>
+<nav class="ancho">
+{% if admin %}<a href="/">Calendario</a>{% endif %}
+{% if valida %}<a href="{% url 'gestion:contactos' %}">Contactos</a><a href="{% url 'gestion:importar' %}">Importar</a>{% endif %}
+{% if admin or rol == 'asesora' %}<a href="{% url 'gestion:cola' %}">Llamadas</a>{% endif %}
+{% if coordina or rol == 'distrito' %}<a href="{% url 'gestion:citas' %}">Citas</a>{% endif %}
+{% if valida or coordina %}<a href="{% url 'gestion:diario' %}">Reporte diario</a>{% endif %}
+{% if coordina %}<a href="{% url 'gestion:ejecutivo' %}">Reporte ejecutivo</a>{% endif %}
+{% if coordina or rol == 'distrito' %}<a href="{% url 'gestion:mapa' %}">Mapa de sesiones</a>{% endif %}
+{% if coordina %}<a href="{% url 'gestion:cuentas' %}">Usuarios</a>{% endif %}
+{% if admin %}<a href="{% url 'gestion:secciones' %}">Secciones</a><a href="{% url 'gestion:cumple' %}">Cumpleaños</a>{% endif %}
+</nav></header>
+<main class="ancho">
+{% for m in messages %}<div class="aviso {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+<div class="cabecera"><div><small class="etiqueta">Agenda · {{ distrito|default:"Yucatán" }}</small><h1>{{ titulo }}</h1></div>
+<div class="acciones">{% block acciones %}{% endblock %}</div></div>
+{% block contenido %}{% endblock %}
+{% if lista.paginator.num_pages > 1 %}<div class="paginas">{% if lista.has_previous %}<a class="boton linea" href="?{{ filtros }}&amp;p={{ lista.previous_page_number }}">← Anterior</a>{% endif %}
+{{ lista.number }} de {{ lista.paginator.num_pages }}
+{% if lista.has_next %}<a class="boton linea" href="?{{ filtros }}&amp;p={{ lista.next_page_number }}">Siguiente →</a>{% endif %}</div>{% endif %}
+</main></body></html>

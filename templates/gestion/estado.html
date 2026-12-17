@@ -1,0 +1,1 @@
+{% if r.cancelada %}<span class="pildora rojo">Cancelada</span>{% elif r.por_reagendar %}<span class="pildora ambar">Por reagendar</span>{% elif r.estado == 'realizada' %}<span class="pildora">Validada</span>{% else %}<span class="pildora violeta">{% if r.estado == "pendiente" %}Por confirmar{% else %}{{ r.get_estado_display }}{% endif %}</span>{% endif %}

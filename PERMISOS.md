@@ -1,26 +1,35 @@
-# Permisos de Agenda Centralizada
+# Permisos de Agenda Centralizada v7
 
-La agenda es compartida. El distrito asignado queda preseleccionado en el calendario al iniciar sesión como usuario y se sugiere al registrar reuniones. Los filtros de pantalla no restringen el acceso a la información de otros distritos.
+| Operación | Validador | Asesora | Responsable de distrito | Responsable de asesora | Administrador |
+| --- | --- | --- | --- | --- | --- |
+| Registrar, importar, cotejar y validar contactos | Sí | — | Solo alta por asistencia | — | Sí |
+| Consultar originales, CURP y RFC | Sí | — | — | — | Sí |
+| Consultar fichas habilitadas para llamar | — | Su distrito | — | — | Sí |
+| Registrar resultados y agendar desde llamada | — | Su distrito | — | — | Sí |
+| Consultar citas y su ubicación | — | Ficha de reagenda habilitada | Su distrito | Todos | Todos |
+| Validar, cancelar, reagendar o dejar pendiente | — | Solo reagenda pendiente | Su distrito | Todos | Todos |
+| Editar datos generales de una cita | — | Al agendar | — | Sí | Sí |
+| Registrar asistencia o procesar listas | — | — | Su distrito | — | Sí |
+| Mapa de sesiones realizadas | — | — | Su distrito | Todos | Todos |
+| Ver y subir fotos de la cita | — | — | Su distrito | Todos | Todos |
+| Ver y subir fotos del pase de asistencia y ejecutar OCR | — | — | Su distrito | — | Todos |
+| Eliminar fotos visibles con confirmación | — | — | Propias | Propias de citas | Todas |
+| Reporte diario y CSV de llamadas | Sí | — | — | Sí | Sí |
+| Reporte ejecutivo, gráficas, PDF y CSV | — | — | — | Sí | Sí |
+| Filtrar y editar cuentas | — | — | — | Asesoras y responsables de distrito | Todos |
+| Crear usuarios o asignar distritos | — | — | — | — | Sí |
+| Configurar distritos, secciones y horarios | — | — | — | — | Sí |
+| Plantilla y preparación local de cumpleaños | — | — | — | — | Sí |
+| Cambiar nombre o contraseña propios | Sí | Sí | Sí | Sí | Sí |
 
-| Operación | Administrador | Usuario |
-|---|:---:|:---:|
-| Ver el calendario y los datos de contacto de todos los distritos | Sí | Sí |
-| Registrar, editar y reasignar reuniones entre distritos | Sí | Sí |
-| Cambiar el estado, cancelar o reactivar si hay disponibilidad | Sí | Sí |
-| Exportar el CSV de reuniones e imprimir la lista del día | Sí | Sí |
-| Eliminar reuniones de forma permanente | Sí | No |
-| Administrar usuarios y distritos | Sí | No |
-| Crear, editar y eliminar horarios o cambiar su estado en grupo | Sí | No |
-| Consultar las gráficas y generar el reporte administrativo en CSV o PDF | Sí | No |
+## Criterios de acceso
 
-## Aplicación de las reglas
+- El administrador es un superusuario activo de Django. El indicador de acceso al personal de Django por sí solo no otorga permisos de administrador.
+- La asesora y el responsable de distrito requieren una asignación activa. Las consultas se limitan en el servidor antes de obtener cada objeto. Los enlaces anteriores del calendario y la API de escritura global quedan restringidos al administrador.
+- El responsable de asesora puede modificar nombre, usuario, contraseña, estado y perfil dentro de las dos categorías operativas. El administrador cambia la asignación territorial y crea las cuentas.
+- Solo una ficha validada con autorización de llamada, distrito activo y sin negativa en ese número entra en la lista de llamadas. Una reunión vigente excluye la ficha. Las reuniones dejadas por reagendar recuperan prioridad en su distrito.
+- Los asistentes ingresan como contactos pendientes. El validador confirma sus datos. Los permisos de contacto se registran por separado.
+- El administrador y el responsable de asesora pueden ver el historial de una cita. El responsable de distrito puede consultarlo dentro de su distrito. El validador consulta las cifras y los folios del reporte diario sin acceder a la edición de citas.
+- La preparación de cumpleaños es local y no envía mensajes. Los enlaces a Google Maps y WhatsApp se abren solo por acción de quien usa la aplicación.
 
-Django exige una sesión activa. Un administrador tiene el atributo `is_superuser`. El indicador `is_staff` y los permisos de modelo por sí solos no conceden ese rol. El acceso técnico a `/admin/` exige también las condiciones propias de Django. El formulario normal de alta crea usuarios sin permisos administrativos. Cada usuario puede editar su perfil local y cambiar su contraseña en `/perfil/`.
-
-Las vistas comprueban los permisos con `eventos/permisos.py`. La API del panel comprueba el tipo de operación y el acceso al reporte en `eventos/panel.py`. Las solicitudes sin privilegios a operaciones administrativas devuelven HTTP 403. Las escrituras requieren POST y protección CSRF. La demostración privada aplica la misma matriz en el servidor para los dos perfiles de prueba. Su selector de perfiles únicamente funciona dentro de la cuenta propietaria de la demostración.
-
-## Antes de usar datos reales
-
-La matriz permite que ambas cuentas consulten y exporten nombres, domicilios, teléfonos y notas de cualquier distrito. Valora la necesidad de ese acceso antes de incorporar datos personales. Si necesitas separación por distrito, aplica filtros de autorización en las consultas, escrituras y exportaciones y actualiza las pruebas. El informe ejecutivo incluye solo cifras por fecha y distrito y excluye cancelaciones.
-
-Usa las vistas de Agenda para reservar, editar o reactivar. El administrador técnico de Django permite operaciones internas que pueden omitir las comprobaciones de disponibilidad. Restringe su acceso. Para operación real, define controles de acceso, retención de datos, auditoría, copias de seguridad y protección frente a intentos de inicio de sesión reiterados.
+- Las galerías se vinculan a la cita. Al reasignarla, el acceso territorial se determina con el nuevo distrito. Las imágenes se sirven mediante rutas autenticadas que comprueban perfil, tipo y cita cada vez. Las fotos de asistencia no se adjuntan a los reportes.

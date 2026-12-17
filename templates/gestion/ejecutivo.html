@@ -1,0 +1,4 @@
+{% load static %}<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reporte ejecutivo · Agenda</title>
+<link rel="icon" href="{% static 'favicon.svg' %}"><link rel="stylesheet" href="{% static 'panel.css' %}?v=6"><link rel="stylesheet" href="{% static 'graficas.css' %}?v=6">
+<style>body,html{height:auto!important;overflow:auto!important} .envolver{padding:4vw;max-width:1300px;margin:auto}.envolver h1{font-size:30px;margin:20px 0}.envolver a{color:#5337b2}</style></head>
+<body><div class="envolver"><a href="{% url 'gestion:diario' %}">← Volver a llamadas y citas</a> · <a href="{% url 'gestion:mapa' %}">Mapa de sesiones</a><h1>Reporte ejecutivo</h1><div id="ejecutivo" data-hoy="{{ hoy }}"></div></div><script defer src="{% static 'panel.js' %}?v=6"></script></body></html>

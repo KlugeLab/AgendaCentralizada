@@ -8,13 +8,13 @@
   <title>Agenda Centralizada</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
   <link rel="manifest" href="{% static 'manifest.json' %}">
-  <link rel="stylesheet" href="{% static 'panel.css' %}?v=4">
-  <link rel="stylesheet" href="{% static 'graficas.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'panel.css' %}?v=7">
+  <link rel="stylesheet" href="{% static 'graficas.css' %}?v=7">
 </head>
 <body>
   {% csrf_token %}
   <div id="agenda"><noscript><a href="{% url 'semana' %}">Abrir calendario clásico</a></noscript></div>
-  <script src="{% static 'panel.js' %}?v=4" defer></script>
+  <script src="{% static 'panel.js' %}?v=7" defer></script>
   <script src="{% static 'pwa.js' %}" defer></script>
 </body>
 </html>

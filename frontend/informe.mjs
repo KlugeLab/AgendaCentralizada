@@ -180,7 +180,8 @@ function graficasPDF({ page, box, txt, datos, pagina }) {
 }
 
 export async function informe(data, desde, hasta, id = "") {
-  if (!data.admin) throw new Error("Se requiere una cuenta administradora.");
+  if (!data.admin && !data.reportes)
+    throw new Error("Se requiere una cuenta administradora.");
   const datos = resumen(data, desde, hasta, id);
   const { scope, distritos, counts, n, p, r } = datos;
   const doc = await PDFDocument.create();

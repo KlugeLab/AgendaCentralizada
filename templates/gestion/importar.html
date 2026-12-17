@@ -1,0 +1,9 @@
+{% extends 'gestion/base.html' %}{% block contenido %}
+<div class="dos"><section class="panel"><h2>Carga masiva</h2>
+<p>Revisa los totales antes de confirmar. Los contactos se guardarán pendientes de validación.</p>
+<form method="post" enctype="multipart/form-data" id="carga">{% csrf_token %}
+<label>Archivo de Excel o CSV · hasta 8 MB<input type="file" name="archivo" accept=".xlsx,.csv" required></label>
+<footer><button id="revisar">Revisar archivo</button></footer>
+<div id="previa" aria-live="polite">{% if cifras %}<p>Vuelve a seleccionar el mismo archivo para confirmar.</p>{% include 'gestion/previa.html' %}{% endif %}</div></form></section>
+<section class="panel"><h2>Cómo se clasifica</h2><p><b>AMIGAS SI</b> registra interés en una cita. Un validador debe confirmar los datos y la autorización antes de llamar.</p><p><b>AMIGAS (NO)</b> conserva los datos y bloquea el número para llamadas y felicitaciones.</p><p>En CSV utiliza la columna Interés con los valores Sí, No o en blanco. Si se repite una fila en la misma posición se omite. Los teléfonos repetidos se marcan para revisión.</p><a href="/static/ejemplo_contactos.csv" download>Descargar plantilla CSV</a></section></div>
+{% endblock %}

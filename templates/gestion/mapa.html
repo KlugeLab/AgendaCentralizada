@@ -1,0 +1,6 @@
+{% extends 'gestion/base.html' %}{% load static %}
+{% block campo %}{% include 'gestion/recursos_campo.html' %}{% endblock %}
+{% block contenido %}
+{{ datos|json_script:"datos-mapa" }}
+<div id="mapa-sesiones" data-base="{% get_static_prefix %}" data-citas="{% url 'gestion:citas' %}"><p>Cargando sesiones realizadas…</p></div>
+{% endblock %}

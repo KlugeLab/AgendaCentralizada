@@ -1,0 +1,5 @@
+{% extends 'gestion/base.html' %}{% block contenido %}
+<div class="dos"><form class="panel" method="post">{% csrf_token %}<h2>{{ user.username }}</h2><p>{{ tipo }}{% if distrito %} · {{ distrito }}{% endif %}</p>
+{% include 'gestion/campos.html' with form=nombre %}<footer><button name="accion" value="nombre">Guardar nombre</button></footer></form>
+<form class="panel" method="post">{% csrf_token %}<h2>Cambiar contraseña</h2>{% include 'gestion/campos.html' with form=clave %}<footer><button name="accion" value="clave">Cambiar contraseña</button></footer></form></div>
+{% endblock %}

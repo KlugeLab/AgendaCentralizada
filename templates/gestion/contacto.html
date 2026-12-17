@@ -1,0 +1,19 @@
+{% extends 'gestion/base.html' %}
+{% block acciones %}<a href="{% url 'gestion:contactos' %}">← Contactos</a>{% endblock %}
+{% block contenido %}
+<div class="dos"><form class="panel" method="post" id="ficha">{% csrf_token %}{{ form.non_field_errors }}{{ form.revision }}{{ form.revision.errors }}
+<h2>Nombre y ubicación</h2><div class="rejilla">
+{% for f in form.visible_fields|slice:":9" %}{% include 'gestion/campo.html' %}{% endfor %}</div>
+<p class="aviso" id="resultado-zona" aria-live="polite">{{ c.equipo|default:"Introduce el municipio y la sección." }}</p>
+<hr><h2>Preferencias de contacto</h2><p>Una negativa excluye el número de las llamadas y de los borradores. Verifica la autorización por cada canal.</p>
+<div class="rejilla">{% for f in form.visible_fields|slice:"9:14" %}{% include 'gestion/campo.html' %}{% endfor %}</div>
+<hr><h2>Identificación</h2><p>Escribe únicamente los identificadores cotejados. Los signos de interrogación indican información desconocida.</p>
+<div class="aviso">Estimación de CURP <b id="sugerida-curp">{{ propuesta.curp }}</b><br>Estimación de RFC <b id="sugerido-rfc">{{ propuesta.rfc }}</b></div>
+<div class="rejilla">{% for f in form.visible_fields|slice:"14:" %}{% include 'gestion/campo.html' %}{% endfor %}</div>
+<footer><button>Guardar</button><button name="seguir" value="1" class="linea">Guardar y revisar siguiente</button></footer></form>
+<aside><section class="panel"><h2>Origen</h2><p>{{ c.origen }}{% if c.asistencia_id %} · Cita #{{ c.asistencia_id }}{% endif %}</p>
+{% if c.original %}<dl>{% for k,v in c.original.items %}{% if v %}<dt>{{ k|capfirst }}</dt><dd>{{ v }}</dd>{% endif %}{% endfor %}</dl>{% endif %}
+{% if c.direccion %}<a href="https://www.google.com/maps/search/?api=1&amp;query={{ c.direccion|urlencode }}%2C%20{{ c.municipio|urlencode }}%2C%20Yucat%C3%A1n" target="_blank" rel="noreferrer">Ver dirección en Google Maps ↗</a>{% endif %}</section>
+{% if repetidos %}<section class="panel"><h2>Celular compartido</h2>{% for x in repetidos %}<p><a href="{% url 'gestion:contacto' x.pk %}">{{ x.nombre }}</a> · {{ x.get_interes_display }}</p>{% endfor %}</section>{% endif %}
+<section class="panel"><h2>Antes de validar</h2><p>Coteja la separación de nombres, el celular, la dirección, la sección y el municipio. Confirma las diferencias con el archivo de origen. CURP y RFC son opcionales.</p><p>Las propuestas son parciales y pueden variar en apellidos compuestos y casos especiales.</p></section>
+</aside></div>{% endblock %}
