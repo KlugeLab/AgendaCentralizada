@@ -35,9 +35,9 @@ class PanelTests(TestCase):
         self.assertEqual(Client().get("/").status_code, 302)
         self.assertContains(self.client.get("/"), "panel.js")
         self.assertContains(self.client.get("/clasica/"), "Administración")
-        self.assertContains(self.client.get("/usuarios/"), "Crear Usuario")
-        fields = list(self.client.get("/usuarios/").context["form"].fields)
-        self.assertEqual(fields, ["first_name","equipo","username","password1","password2"])
+        self.assertContains(self.client.get("/usuarios/"), "Nuevo usuario")
+        fields = list(self.client.get("/gestion/usuarios/nuevo/").context["form"].fields)
+        self.assertEqual(fields, ["first_name","rol","equipo","username","clave","repetir","is_active"])
 
     def test_usuarios_y_permisos(self):
         self.enviar({**self.usuario, "password2": "x"}, 400)
@@ -50,8 +50,8 @@ class PanelTests(TestCase):
         self.enviar(self.usuario, 403)
         self.enviar(dict(kind="teams",nombre="Nuevo"), 403)
         self.enviar(dict(kind="slots",inicio="09:00",fin="10:00"), 403)
-        self.enviar(self.turno)
-        self.assertEqual(Reunion.objects.get().registrado_por, nuevo)
+        self.enviar(self.turno,403)
+        self.assertFalse(Reunion.objects.exists())
 
     def test_creacion_edicion_desactivacion(self):
         self.enviar(self.usuario)
@@ -155,7 +155,7 @@ class PanelTests(TestCase):
             self.assertIsNotNone(finders.find(recurso))
 
     def test_distritos_y_color_nombre(self):
-        pantalla = self.client.get("/usuarios/")
+        pantalla = self.client.get("/gestion/usuarios/nuevo/")
         self.assertContains(pantalla, "Distrito")
         self.assertContains(pantalla, "Distrito Aurora · Morado (#6D5BD0)")
         self.assertContains(pantalla, "Distrito 1")

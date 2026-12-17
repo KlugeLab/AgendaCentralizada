@@ -1,0 +1,6 @@
+<div id="fotos-campo" data-tipo="{{ tipo_foto }}" data-api="{% url 'gestion:fotos' r.pk tipo_foto %}">
+  <noscript>Activa JavaScript para tomar o subir fotos.</noscript>
+</div>
+{% if tipo_foto == 'asistencia' %}
+<form hidden id="ocr-foto" method="post">{% csrf_token %}<input type="hidden" name="accion" value="leer"><input type="hidden" name="foto"></form>
+{% endif %}

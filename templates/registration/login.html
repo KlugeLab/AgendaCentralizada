@@ -17,8 +17,8 @@
     <div class="lg">
       <section class="lg-marca">
         <p class="lg-logo"><span aria-hidden="true"></span>Agenda Centralizada</p>
-        <h1>Cada llamada se convierte en una reunión agendada.</h1>
-        <p class="lg-texto">Registra los datos de quien llama, elige el horario y el sistema asigna un distrito libre.</p>
+        <h1>Contactos, llamadas y citas por distrito.</h1>
+        <p class="lg-texto">Da seguimiento a las citas y consulta la actividad diaria desde tu perfil.</p>
         <div class="lg-agenda" aria-hidden="true">
           <p class="lg-hoy">{% now "l j \d\e F" as hoy %}Hoy, {{ hoy|lower }}</p>
           <div class="lg-dia">
@@ -40,7 +40,7 @@
         <form method="post">
           {% csrf_token %}
           <h2>Bienvenido</h2>
-          <p class="lg-sub">Entra con tu usuario para registrar reuniones.</p>
+          <p class="lg-sub">Ingresa con los datos de tu cuenta.</p>
           {% if form.errors %}<p class="lg-error" role="alert">Usuario o contraseña incorrectos. Revisa los datos e inténtalo otra vez.</p>{% endif %}
           <label for="id_username">Usuario</label>
           {{ form.username }}

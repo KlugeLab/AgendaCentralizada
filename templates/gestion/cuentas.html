@@ -1,0 +1,12 @@
+{% extends 'gestion/base.html' %}
+{% block acciones %}{% if admin %}<a class="boton" href="{% url 'gestion:nueva_cuenta' %}">+ Nuevo usuario</a>{% endif %}{% endblock %}
+{% block contenido %}
+<form class="filtros"><label>Buscar<input name="q" placeholder="Nombre o usuario" value="{{ request.GET.q }}"></label>
+<label>Tipo de usuario<select name="perfil"><option value="">Todos los perfiles</option>{% for k,v in tipos.items %}<option value="{{ k }}" {% if request.GET.perfil == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+<button>Filtrar</button></form>
+<section class="panel"><h2>{{ lista.paginator.count }} cuentas</h2>
+{% for u in lista %}<div class="fila"><div class="crece"><strong>{{ u.first_name|default:u.username }}</strong><small>{{ u.username }} · {% if u.is_superuser %}Administrador{% else %}{{ u.perfil.get_rol_display|default:'Sin perfil' }}{% endif %}{% if u.perfil.equipo %} · {{ u.perfil.equipo }}{% endif %}</small></div>
+{% if not u.is_active %}<span class="pildora ambar">Inactiva</span>{% endif %}
+<a class="boton linea" href="{% url 'gestion:cuenta' u.pk %}">Editar</a></div>
+{% empty %}Sin coincidencias.{% endfor %}</section>
+{% endblock %}

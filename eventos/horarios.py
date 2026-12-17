@@ -2,6 +2,7 @@
 
 from django.utils import timezone
 
+from .bloqueos import bloquear_agenda
 from .models import Equipo, Horario, Reunion
 
 PASO = 15  # minutos entre un tramo y otro al calcular cuándo está "lleno"
@@ -13,7 +14,7 @@ def hm(m):
 
 def ocupaciones(fecha, excluir_pk=None):
     """Lista de (equipo_id, minuto_inicio, minuto_fin) de las reuniones activas de ese día."""
-    qs = Reunion.objects.filter(cancelada=False, fecha_hora__date=fecha)
+    qs = Reunion.objects.filter(por_reagendar=False, cancelada=False, fecha_hora__date=fecha)
     if excluir_pk:
         qs = qs.exclude(pk=excluir_pk)
     res = []
@@ -116,6 +117,7 @@ def cambiar_estado(ids, activo):
             or any(type(i) is not int or not 0 < i < 2**63 for i in ids)):
         raise ValidationError("Selecciona horarios válidos.")
     with transaction.atomic():
+        bloquear_agenda()
         filas = Horario.objects.filter(pk__in=ids)
         elegidos = list(filas.select_for_update().order_by("pk"))
         if len(elegidos) != len(set(ids)):

@@ -1,10 +1,11 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth
-from django.urls import path
+from django.urls import path, include
 from django.views.generic import TemplateView
 from eventos import views, panel
 
 urlpatterns = [
+    path("gestion/", include("eventos.gestion.urls")),
     path("admin/", admin.site.urls),
     path("", panel.inicio, name="panel"),
     path("api/agenda", panel.agenda, name="api_agenda"),

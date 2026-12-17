@@ -1,0 +1,18 @@
+{% extends 'gestion/base.html' %}
+{% block acciones %}{% if not asesoria %}<a class="boton linea" href="{% url 'gestion:importar' %}">Importar Excel o CSV</a><a class="boton" href="{% url 'gestion:nuevo' %}">+ Nuevo contacto</a>{% endif %}{% endblock %}
+{% block contenido %}
+{% if asesoria %}<p>Primero aparecen las citas por reagendar, luego quienes mostraron interés en los últimos 30 días y después el resto, por orden de ingreso.</p>{% endif %}
+<form class="filtros"><label>Buscar<input name="q" placeholder="Nombre, apellido o celular" value="{{ request.GET.q }}"></label>
+{% if not asesoria %}<label>Revisión<select name="estado"><option value="">Todas</option><option value="pendiente" {% if request.GET.estado == 'pendiente' %}selected{% endif %}>Pendiente</option><option value="valido" {% if request.GET.estado == 'valido' %}selected{% endif %}>Validado</option><option value="sin" {% if request.GET.estado == 'sin' %}selected{% endif %}>Sin distrito</option><option value="discrepancia" {% if request.GET.estado == 'discrepancia' %}selected{% endif %}>Distrito por cotejar</option></select></label>{% endif %}
+<label>Interés<select name="interes"><option value="">Todos</option>{% for k,v in intereses %}{% if not asesoria or k != 'no' %}<option value="{{ k }}" {% if request.GET.interes == k %}selected{% endif %}>{{ v }}</option>{% endif %}{% endfor %}</select></label><button>Filtrar</button><a class="boton linea" href="{{ request.path }}">Limpiar</a></form>
+<section class="panel">
+<div class="sub"><h2>{{ lista.paginator.count }} contactos</h2><span class="pildora ambar">{{ pendientes }} por {% if asesoria %}reagendar{% else %}validar{% endif %}</span></div>
+{% for c in lista %}<div class="fila"><div class="crece">
+<strong>{{ c.nombre|default:"Nombre por revisar" }}</strong><small>{{ c.celular|default:"Sin celular" }} · {{ c.equipo|default:"Sin distrito" }}{% if c.seccion %} · Sección {{ c.seccion }}{% endif %}</small>
+<small>{% if asesoria %}Ingreso {{ c.fecha_orden|date:"d M Y" }} · Última llamada {{ c.ultima|date:"d M H:i"|default:"sin registro" }}{% else %}{{ c.origen }} · {{ c.get_interes_display }}{% endif %}</small></div>
+{% if asesoria %}<span class="pildora {% if c.reagendar %}ambar{% endif %}">{% if c.reagendar %}Reagendar{% elif c.prioridad == 1 %}Interés reciente{% else %}En lista{% endif %}</span>
+<a class="boton" href="{% url 'gestion:llamar' c.pk %}">Abrir ficha →</a>
+{% else %}<span class="pildora {% if not c.validado %}ambar{% endif %}">{{ c.validado|yesno:"Validado,Por validar" }}</span>
+<a class="boton linea" href="{% url 'gestion:contacto' c.pk %}">Revisar</a>{% endif %}</div>
+{% empty %}<p>No hay contactos para estos filtros.</p>{% endfor %}</section>
+{% endblock %}

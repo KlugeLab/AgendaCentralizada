@@ -4,6 +4,8 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
+from .base_datos import configurar_base
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 # Las variables del proceso tienen prioridad sobre .env.
 load_dotenv(BASE_DIR / ".env", override=False, interpolate=False)
@@ -85,32 +87,9 @@ TEMPLATES = [
         },
     }
 ]
-DB_SSLMODE = os.environ.get("DB_SSLMODE", "prefer")
-if DB_SSLMODE not in {"disable", "allow", "prefer", "require", "verify-ca", "verify-full"}:
-    raise ImproperlyConfigured("DB_SSLMODE no es un modo SSL válido de PostgreSQL.")
-DB_OPTIONS = {"sslmode": DB_SSLMODE, "connect_timeout": env_int("DB_CONNECT_TIMEOUT", 5, 1)}
-if os.environ.get("DB_SSLROOTCERT"):
-    DB_OPTIONS["sslrootcert"] = os.environ["DB_SSLROOTCERT"]
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": env_required("DB_NAME"),
-        "USER": env_required("DB_USER"),
-        "PASSWORD": env_required("DB_PASSWORD"),
-        "HOST": os.environ.get("DB_HOST", "127.0.0.1"),
-        "PORT": str(env_int("DB_PORT", 5432, 1, 65535)),
-        "CONN_MAX_AGE": env_int("DB_CONN_MAX_AGE", 0 if DEBUG else 60),
-        "CONN_HEALTH_CHECKS": True,
-        "OPTIONS": DB_OPTIONS,
-    }
-}
-# Solo para pruebas aisladas; nunca usar el nombre de la BD de producción.
-if os.environ.get("DB_TEST_NAME"):
-    test_name = os.environ["DB_TEST_NAME"]
-    if test_name == DATABASES["default"]["NAME"]:
-        raise ImproperlyConfigured("DB_TEST_NAME debe ser distinto de DB_NAME.")
-    DATABASES["default"]["TEST"] = {"NAME": test_name}
+DATABASES = {"default": configurar_base(BASE_DIR, os.environ, debug=DEBUG)}
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
@@ -141,3 +120,6 @@ if env_bool("TRUST_PROXY_SSL", False):
 SECURE_HSTS_SECONDS = env_int("SECURE_HSTS_SECONDS", 0)
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", False)
 SECURE_HSTS_PRELOAD = env_bool("SECURE_HSTS_PRELOAD", False)
+
+# Fuera de las carpetas públicas que entrega WhiteNoise.
+FOTOS_PRIVADAS = BASE_DIR / "fotos_privadas"

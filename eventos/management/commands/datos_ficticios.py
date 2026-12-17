@@ -7,7 +7,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from eventos.models import Equipo, Horario, Perfil, Reunion
-from eventos.views import bloquear_agenda
+from eventos.bloqueos import bloquear_agenda
 
 
 class Command(BaseCommand):

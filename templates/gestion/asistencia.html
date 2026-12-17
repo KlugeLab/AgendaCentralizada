@@ -1,0 +1,15 @@
+{% extends 'gestion/base.html' %}
+{% block campo %}{% include 'gestion/recursos_campo.html' %}{% endblock %}
+{% block acciones %}<a href="{% url 'gestion:cita' r.pk %}">← Cita #{{ r.pk }}</a><a target="_blank" class="boton linea" href="{% url 'gestion:imprimir' r.pk %}">Imprimir lista</a>{% endblock %}
+{% block contenido %}
+<p>{{ r.equipo }} · {{ r.fecha_hora|date:"d M Y · H:i" }} · <b>Asistentes registrados · {{ registrados }}</b></p>
+{% include 'gestion/galeria.html' with tipo_foto='asistencia' %}
+<div class="dos"><form method="post" class="panel">{% csrf_token %}<h2>Captura individual</h2><p>Se creará una ficha pendiente para el validador. Puedes registrar únicamente el nombre.</p>
+{% include 'gestion/campos.html' %}<footer><button name="accion" value="alta">Registrar asistente</button></footer></form>
+<aside><section class="panel"><h2>Escanear lista</h2><p>Usa «Extraer texto» en una foto guardada o procesa un archivo temporal aquí.</p><p>OCR local con Tesseract. Funciona mejor con letra de molde. Revisa la transcripción antes de guardarla.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<label>Foto o PDF · 8 MB · hasta 4 páginas<input type="file" required id="escaneo" name="escaneo" accept="image/jpeg,image/png,application/pdf"></label><footer><button class="linea" value="leer" name="accion">Extraer texto</button></footer></form></section>
+<form class="panel" method="post">{% csrf_token %}<h2>Revisar o pegar lista</h2><p>Una persona por línea. Usa un nombre completo o separa las columnas como en el ejemplo. El celular y el interés en una cita son opcionales.</p>
+<label>Nombres y apellidos<textarea name="texto" rows="8" required maxlength="25000" placeholder="Ana María | Pérez | López | 0000000000 | Sí">{{ texto }}</textarea></label>
+<div class="campo check"><label><input type="checkbox" name="revisado" required> Revisé cada registro y retiré los encabezados.</label></div>
+<footer><button name="accion" value="lista">Guardar para validación</button></footer></form></aside></div>
+{% endblock %}

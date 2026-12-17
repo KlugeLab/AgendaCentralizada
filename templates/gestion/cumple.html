@@ -1,0 +1,6 @@
+{% extends 'gestion/base.html' %}{% block acciones %}<span class="pildora ambar">Envíos desactivados</span>{% endblock %}{% block contenido %}
+<div class="dos"><section class="panel"><h2>{{ hoy|date:"j \d\e F" }}</h2><p>{{ total }} cumpleaños · {{ elegibles }} con autorización y validación · {{ lista.paginator.count }} borradores</p>
+{% for f in lista %}<div class="fila"><div><strong>{{ f.contacto.nombre }}</strong><p>{{ f.mensaje }}</p></div></div>
+{% empty %}<p>No hay borradores para hoy.</p>{% endfor %}</section>
+<form class="panel" method="post">{% csrf_token %}<h2>Plantilla de felicitación</h2><p>Usa <b>{nombre}</b> para personalizar la felicitación. La agenda solo prepara borradores locales de personas validadas con autorización expresa.</p>
+{% include 'gestion/campos.html' %}<footer><button>Guardar y actualizar borradores</button></footer></form></div>{% endblock %}

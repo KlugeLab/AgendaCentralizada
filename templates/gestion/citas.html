@@ -1,0 +1,16 @@
+{% extends 'gestion/base.html' %}
+{% block acciones %}<a class="boton linea" href="?dia={{ hoy|date:'Y-m-d' }}&amp;estado=todas">Ver hoy</a><a class="boton linea" href="?estado=pendientes">Por reagendar</a>{% endblock %}
+{% block contenido %}
+<form class="filtros"><label>Fecha de la cita<input type="date" name="dia" value="{{ request.GET.dia }}"></label>
+<label>Estado<select name="estado">
+<option value="proximas" {% if estado == 'proximas' %}selected{% endif %}>Programadas</option>
+<option value="pendientes" {% if estado == 'pendientes' %}selected{% endif %}>Por reagendar</option>
+<option value="validadas" {% if estado == 'validadas' %}selected{% endif %}>Validadas</option>
+<option value="canceladas" {% if estado == 'canceladas' %}selected{% endif %}>Canceladas</option>
+<option value="todas" {% if estado == 'todas' %}selected{% endif %}>Todas las citas</option></select></label>
+{% if not distrito %}{% include 'gestion/filtro.html' %}{% endif %}<button>Filtrar</button><a class="boton linea" href="{{ request.path }}">Limpiar</a></form>
+<section class="panel"><h2>{{ lista.paginator.count }} citas</h2>
+{% for r in lista %}<div class="fila"><div class="fecha"><b>{{ r.fecha_hora|date:"d M" }}</b><small>{{ r.fecha_hora|date:"H:i" }}</small></div><div class="crece"><strong>{{ r.titulo|default:r.nombre }}</strong><small>{{ r.nombre }} · {{ r.equipo }} · {{ r.personas }} previstos</small><small>{{ r.direccion }}</small></div>
+{% include 'gestion/estado.html' %}<a class="boton linea" href="{% url 'gestion:cita' r.pk %}">Ver cita →</a></div>
+{% empty %}<p>Sin citas para estos filtros. Selecciona «Todas las citas» para consultar el historial.</p>{% endfor %}</section>
+{% endblock %}

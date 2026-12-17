@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.models import User
-from django.db import connection, transaction
+from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncDate
 from django.forms.models import model_to_dict
@@ -18,6 +18,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from .bloqueos import bloquear_agenda
 from .forms import (
     ClavePropiaForm,
     EquipoForm,
@@ -30,6 +31,7 @@ from .forms import (
 from . import horarios
 from .models import ESTADOS, Equipo, Horario, Perfil, Reunion
 from .permisos import solo_admin, usuario_activo
+from .gestion.acceso import permitir, COORD
 
 VISTAS = [
     ("dia", "Día", "D"),
@@ -52,13 +54,17 @@ def filtrar(request):
     except ValueError:
         dia = timezone.localdate()
     equipo = request.GET.get("distrito", request.GET.get("equipo", ""))
-    reuniones = Reunion.objects.filter(fecha_hora__date=dia).select_related("equipo")
+    reuniones = Reunion.objects.filter(
+        por_reagendar=False, fecha_hora__date=dia
+    ).select_related("equipo")
     if equipo.isdecimal():
         reuniones = reuniones.filter(equipo_id=equipo)
     q = request.GET.get("q", "").strip()
     if q:
         reuniones = reuniones.filter(
-            Q(nombre__icontains=q) | Q(telefono__icontains=q) | Q(direccion__icontains=q)
+            Q(nombre__icontains=q)
+            | Q(telefono__icontains=q)
+            | Q(direccion__icontains=q)
         )
     return dia, equipo, reuniones
 
@@ -84,7 +90,12 @@ def semana(request):
         ini, fin = date(dia.year, 1, 1), date(dia.year, 12, 31)
         ant, sig = date(dia.year - 1, 1, 1), date(dia.year + 1, 1, 1)
     elif vista == "agenda":
-        ini, fin, ant, sig = dia, dia + timedelta(30), dia - timedelta(30), dia + timedelta(30)
+        ini, fin, ant, sig = (
+            dia,
+            dia + timedelta(30),
+            dia - timedelta(30),
+            dia + timedelta(30),
+        )
     else:
         ini, fin, ant, sig = (
             mes1,
@@ -92,9 +103,9 @@ def semana(request):
             (mes1 - timedelta(1)).replace(day=1),
             sig_mes,
         )
-    qs = Reunion.objects.filter(cancelada=False, fecha_hora__date__range=(ini, fin)).select_related(
-        "equipo"
-    )
+    qs = Reunion.objects.filter(
+        por_reagendar=False, cancelada=False, fecha_hora__date__range=(ini, fin)
+    ).select_related("equipo")
     if equipo.isdecimal():
         qs = qs.filter(equipo_id=equipo)
     lista, por_dia = list(qs), {}
@@ -120,7 +131,12 @@ def semana(request):
     if vista in ("dia", "semana"):
         turnos = list(Horario.objects.filter(activo=True))
         ctx["turnos_activos"] = [
-            {"id": h.pk, "inicio":h.inicio.strftime("%H:%M"), "fin":h.fin.strftime("%H:%M")} for h in turnos
+            {
+                "id": h.pk,
+                "inicio": h.inicio.strftime("%H:%M"),
+                "fin": h.fin.strftime("%H:%M"),
+            }
+            for h in turnos
         ]
 
         def mins(t):
@@ -130,11 +146,21 @@ def semana(request):
             r.m_ini = mins(r.local)
             r.m_fin = max(mins(r.hora_fin), r.m_ini + 30)
         h0 = min([r.m_ini // 60 for r in lista] + [h.inicio.hour for h in turnos] + [8])
-        h1 = max([(r.m_fin + 59) // 60 for r in lista] + [(horarios.minutos(h.fin)+59)//60 for h in turnos] + [20])
+        h1 = max(
+            [(r.m_fin + 59) // 60 for r in lista]
+            + [(horarios.minutos(h.fin) + 59) // 60 for h in turnos]
+            + [20]
+        )
         total_eq = Equipo.objects.filter(activo=True).count()
-        if equipo.isdecimal():  # "lleno" se calcula con todos los equipos, aunque filtres uno
+        if (
+            equipo.isdecimal()
+        ):  # "lleno" se calcula con todos los equipos, aunque filtres uno
             todas = list(
-                Reunion.objects.filter(cancelada=False, fecha_hora__date__range=(ini, fin))
+                Reunion.objects.filter(
+                    por_reagendar=False,
+                    cancelada=False,
+                    fecha_hora__date__range=(ini, fin),
+                )
             )
             todas_dia = {}
             for r in todas:
@@ -191,7 +217,9 @@ def semana(request):
                     )
             llenos = [
                 f"top:calc(var(--hh)*{(a - h0 * 60) / 60:.4f});height:calc(var(--hh)*{(b - a) / 60:.4f})"
-                for a, b in horarios.tramos_llenos(todas_dia.get(d, []), total_eq, h0 * 60, h1 * 60)
+                for a, b in horarios.tramos_llenos(
+                    todas_dia.get(d, []), total_eq, h0 * 60, h1 * 60
+                )
             ]
             cols.append((d, visibles, llenos))
         ctx.update(cols=cols, h0=h0, nh=h1 - h0, horas=list(range(h0, h1)))
@@ -199,7 +227,10 @@ def semana(request):
         cal = calendar.Calendar(firstweekday=6)  # la semana empieza en domingo
         if vista == "mes":
             ctx["semanas"] = [
-                [(d, por_dia.get(d, [])) if d.month == dia.month else (None, []) for d in w]
+                [
+                    (d, por_dia.get(d, [])) if d.month == dia.month else (None, [])
+                    for d in w
+                ]
                 for w in cal.monthdatescalendar(dia.year, dia.month)
             ]
         else:
@@ -236,7 +267,11 @@ def inicio(request):
     proxima = None
     if dia >= ahora.date():
         proxima = next(
-            (r for r in activas if dia > ahora.date() or timezone.localtime(r.fecha_hora) >= ahora),
+            (
+                r
+                for r in activas
+                if dia > ahora.date() or timezone.localtime(r.fecha_hora) >= ahora
+            ),
             None,
         )
     equipos = list(Equipo.objects.all())
@@ -257,7 +292,11 @@ def inicio(request):
         ]
     filtros = {
         k: val
-        for k, val in (("equipo", equipo), ("q", q), ("agrupar", "equipo" if agrupar else ""))
+        for k, val in (
+            ("equipo", equipo),
+            ("q", q),
+            ("agrupar", "equipo" if agrupar else ""),
+        )
         if val
     }
     return render(
@@ -266,7 +305,9 @@ def inicio(request):
         {
             "canceladas": len(lista) - len(activas),
             "efectividad": efectividad(activas),
-            "cerradas": sum(1 for r in activas if r.estado in ("realizada", "no_asistio")),
+            "cerradas": sum(
+                1 for r in activas if r.estado in ("realizada", "no_asistio")
+            ),
             "confirmadas": sum(1 for r in activas if r.estado == "confirmada"),
             "estados": ESTADOS,
             "dia": dia,
@@ -319,7 +360,9 @@ def avisos(request):
     ahora = timezone.localtime()
     proximas = []
     for r in Reunion.objects.filter(
-        cancelada=False, fecha_hora__date=ahora.date(), estado__in=["pendiente", "confirmada"]
+        cancelada=False,
+        fecha_hora__date=ahora.date(),
+        estado__in=["pendiente", "confirmada"],
     ).select_related("equipo"):
         ini = timezone.localtime(r.fecha_hora)
         falta = (ini - ahora).total_seconds() / 60
@@ -341,11 +384,18 @@ def avisos(request):
 @usuario_activo
 def ver(request, pk):
     """Ficha de solo lectura de una reunión (desde el calendario)."""
-    r = get_object_or_404(Reunion.objects.select_related("equipo", "registrado_por"), pk=pk)
+    r = get_object_or_404(
+        Reunion.objects.select_related("equipo", "registrado_por"), pk=pk
+    )
     r.local = timezone.localtime(r.fecha_hora)
-    m = max(r.hora_fin.hour * 60 + r.hora_fin.minute - (r.local.hour * 60 + r.local.minute), 0)
+    m = max(
+        r.hora_fin.hour * 60 + r.hora_fin.minute - (r.local.hour * 60 + r.local.minute),
+        0,
+    )
     r.duracion = " ".join(
-        p for p in (f"{m // 60} h" if m >= 60 else "", f"{m % 60} min" if m % 60 else "") if p
+        p
+        for p in (f"{m // 60} h" if m >= 60 else "", f"{m % 60} min" if m % 60 else "")
+        if p
     )
     return render(request, "ver.html", {"r": r})
 
@@ -362,19 +412,6 @@ def eliminar(request, pk):
     return redirect(volver(request, f"{reverse('inicio')}?dia={dia}"))
 
 
-def bloquear_agenda():
-    """Serializa las escrituras de agenda durante validación y guardado.
-
-    Debe invocarse dentro de transaction.atomic(), antes de consultar reuniones.
-    SHARE ROW EXCLUSIVE permite las lecturas normales y excluye otras escrituras.
-    """
-    if not connection.in_atomic_block:
-        raise RuntimeError("El bloqueo de agenda requiere una transacción activa.")
-    tabla = connection.ops.quote_name(Reunion._meta.db_table)
-    with connection.cursor() as cursor:
-        cursor.execute(f"LOCK TABLE {tabla} IN SHARE ROW EXCLUSIVE MODE")
-
-
 @usuario_activo
 @require_POST
 def cancelar(request, pk):
@@ -387,7 +424,8 @@ def cancelar(request, pk):
             r.cancelada = True
             r.save(update_fields=["cancelada"])
             messages.success(
-                request, f"Reunión de {r.nombre} cancelada. Sigue en la lista; puedes reactivarla."
+                request,
+                f"Reunión de {r.nombre} cancelada. Sigue en la lista; puedes reactivarla.",
             )
         else:
             ini = horarios.minutos(timezone.localtime(r.fecha_hora).time())
@@ -421,19 +459,27 @@ def editar(request, pk=None):
             if request.GET.get("fecha"):
                 inicial["fecha"] = request.GET["fecha"]
                 hora = request.GET.get("hora", "")
-                horario = horarios.horario_para_hora(int(hora)) if hora.isdecimal() else None
+                horario = (
+                    horarios.horario_para_hora(int(hora)) if hora.isdecimal() else None
+                )
                 elegido = request.GET.get("turno", "")
                 if elegido.isdecimal() and len(elegido) < 18:
                     horario = Horario.objects.filter(pk=elegido, activo=True).first()
                 inicial["horario"] = horario.pk if horario else None
+        ubicacion_previa = (reunion.direccion, reunion.equipo_id) if reunion else None
         form = ReunionForm(request.POST or None, instance=reunion, initial=inicial)
         if form.is_valid():
             r = form.save(commit=False)
             if not reunion:
                 r.registrado_por = request.user
+            elif ubicacion_previa != (r.direccion, r.equipo_id):
+                r.latitud = r.longitud = None
+            r.revision += 1
             r.save()
             messages.success(request, f"Reunión guardada. Va el {r.equipo.nombre}.")
-            return redirect(f"{reverse('inicio')}?dia={timezone.localtime(r.fecha_hora).date()}")
+            return redirect(
+                f"{reverse('inicio')}?dia={timezone.localtime(r.fecha_hora).date()}"
+            )
     return render(request, "evento.html", {"form": form, "reunion": reunion})
 
 
@@ -479,8 +525,14 @@ def excel(request):
     return resp
 
 
-@solo_admin
+@permitir(COORD)
 def usuarios(request):
+    if request.method == "GET":
+        from .gestion.vistas import cuentas
+
+        return cuentas(request)
+    if not request.user.is_superuser:
+        return HttpResponse(status=403)
     form = NuevoUsuarioForm(request.POST or None)
     if form.is_valid():
         u = form.save()
@@ -510,13 +562,21 @@ def usuario_estado(request, pk):
     else:
         u.is_active = not u.is_active
         u.save(update_fields=["is_active"])
-        messages.success(request, f"{u.username} {'activado' if u.is_active else 'desactivado'}.")
+        messages.success(
+            request, f"{u.username} {'activado' if u.is_active else 'desactivado'}."
+        )
     return redirect("usuarios")
 
 
-@solo_admin
+@permitir(COORD)
 def usuario_editar(request, pk):
     """Cambiar los datos de un usuario (nombre, usuario, equipo y, si se quiere, su contraseña)."""
+    if request.method == "GET":
+        from .gestion.vistas import cuenta
+
+        return cuenta(request, pk)
+    if not request.user.is_superuser:
+        return HttpResponse(status=403)
     u = get_object_or_404(User, pk=pk)
     form = UsuarioEditarForm(request.POST or None, instance=u)
     if form.is_valid():
@@ -532,7 +592,9 @@ def usuario_editar(request, pk):
 def perfil(request):
     """Cada persona edita su nombre y su contraseña."""
     accion = request.POST.get("accion")
-    form = PerfilForm(request.POST if accion == "datos" else None, instance=request.user)
+    form = PerfilForm(
+        request.POST if accion == "datos" else None, instance=request.user
+    )
     clave = ClavePropiaForm(request.user, request.POST if accion == "clave" else None)
     if accion == "datos" and form.is_valid():
         form.save()
@@ -557,7 +619,7 @@ def tema(request):
     return JsonResponse({"ok": True})
 
 
-# ---------- Equipos y horarios (solo administrador) ----------
+# ---------- Equipos y horarios (administración y coordinación) ----------
 
 
 @transaction.atomic
@@ -565,10 +627,16 @@ def catalogo(request, Modelo, Formulario, plantilla, ruta, contexto, pk=None):
     """Lista + formulario de alta (o de edición si llega pk) para equipos y horarios."""
     if Modelo is Horario and request.method == "POST":
         bloquear_agenda()
-    objeto = get_object_or_404(Modelo.objects.select_for_update(), pk=pk) if pk else None
+    objeto = (
+        get_object_or_404(Modelo.objects.select_for_update(), pk=pk) if pk else None
+    )
     form = Formulario(request.POST or None, instance=objeto)
     if form.is_valid():
-        if Modelo is Horario and objeto and {"inicio", "fin"}.intersection(form.changed_data):
+        if (
+            Modelo is Horario
+            and objeto
+            and {"inicio", "fin"}.intersection(form.changed_data)
+        ):
             Reunion.objects.filter(horario=objeto).update(horario=None)
         guardado = form.save()
         messages.success(request, f"Guardado: {guardado}.")
@@ -583,7 +651,9 @@ def catalogo(request, Modelo, Formulario, plantilla, ruta, contexto, pk=None):
 @solo_admin
 def equipos(request, pk=None):
     contexto = {"siguiente": Equipo.objects.count() + 1}
-    return catalogo(request, Equipo, EquipoForm, "equipos.html", "equipos", contexto, pk)
+    return catalogo(
+        request, Equipo, EquipoForm, "equipos.html", "equipos", contexto, pk
+    )
 
 
 @solo_admin
@@ -597,10 +667,10 @@ def equipo_eliminar(request, pk):
     """Borra un equipo. Si ya tiene reuniones registradas no se puede: hay que desactivarlo."""
     e = get_object_or_404(Equipo, pk=pk)
     n = Reunion.objects.filter(equipo=e).count()
-    if n:
+    if n or e.seccion_set.exists() or e.contacto_set.exists() or e.llamada_set.exists():
         messages.error(
             request,
-            f"{e.nombre} tiene {n} reuniones registradas y no se puede eliminar. "
+            f"{e.nombre} está vinculado al catálogo o tiene {n} reuniones registradas y no se puede eliminar. "
             "Edítalo y desactívalo para que ya no reciba reuniones.",
         )
     else:
@@ -613,9 +683,10 @@ def equipo_eliminar(request, pk):
 @require_POST
 def horario_estado(request):
     from django.core.exceptions import ValidationError
+
     try:
         ids = [int(k) for k in request.POST.getlist("ids")]
-        estado = {"activar":True, "desactivar":False}.get(request.POST.get("accion"))
+        estado = {"activar": True, "desactivar": False}.get(request.POST.get("accion"))
         horarios.cambiar_estado(ids, estado)
     except (ValueError, ValidationError):
         messages.error(request, "Selecciona horarios válidos y una acción.")
@@ -636,7 +707,7 @@ def horario_eliminar(request, pk):
     return redirect("horarios")
 
 
-# ---------- Reporte por equipo (solo administrador) ----------
+# ---------- Reporte por equipo (administración y coordinación) ----------
 
 
 def datos_reporte(request):
@@ -654,15 +725,23 @@ def datos_reporte(request):
         desde, hasta = hasta, desde
     equipo = request.GET.get("distrito", request.GET.get("equipo", ""))
     # Una consulta para el reporte y las series, agrupada por fecha civil en Mérida.
-    base = Reunion.objects.filter(cancelada=False, fecha_hora__date__range=(desde, hasta))
+    base = Reunion.objects.filter(
+        por_reagendar=False, cancelada=False, fecha_hora__date__range=(desde, hasta)
+    )
     if equipo.isdecimal() and len(equipo) <= 19:
         base = base.filter(equipo_id=int(equipo))
     else:
         equipo = ""
-    grupos = (base.order_by().annotate(dia=TruncDate("fecha_hora"))
-              .values("dia", "equipo")
-              .annotate(n=Count("id"), p=Sum("personas"),
-                        r=Count("id", filter=Q(estado="realizada"))))
+    grupos = (
+        base.order_by()
+        .annotate(dia=TruncDate("fecha_hora"))
+        .values("dia", "equipo")
+        .annotate(
+            n=Count("id"),
+            p=Sum("personas"),
+            r=Count("id", filter=Q(estado="realizada")),
+        )
+    )
     sumas, diario = {}, {}
     for grupo in grupos:
         totales = sumas.setdefault(grupo["equipo"], {"n": 0, "personas": 0})
@@ -679,7 +758,11 @@ def datos_reporte(request):
             continue
         datos = sumas.get(e.pk, {})
         filas.append(
-            {"equipo": e, "reuniones": datos.get("n", 0), "personas": datos.get("personas", 0)}
+            {
+                "equipo": e,
+                "reuniones": datos.get("n", 0),
+                "personas": datos.get("personas", 0),
+            }
         )
     mayor = max([f["reuniones"] for f in filas] + [1])
     for f in filas:
@@ -692,8 +775,12 @@ def datos_reporte(request):
     return desde, hasta, equipo, filas, total, diario
 
 
-@solo_admin
+@permitir(COORD)
 def reporte(request):
+    if request.rol == COORD:
+        from .gestion.vistas import ejecutivo
+
+        return ejecutivo(request)
     desde, hasta, equipo, filas, total, diario = datos_reporte(request)
     return render(
         request,
@@ -706,11 +793,17 @@ def reporte(request):
             "total": total,
             "equipos": Equipo.objects.all(),
             "graficas": {
-                "desde": desde.isoformat(), "hasta": hasta.isoformat(),
-                "diario": diario, "n": total["reuniones"],
+                "desde": desde.isoformat(),
+                "hasta": hasta.isoformat(),
+                "diario": diario,
+                "n": total["reuniones"],
                 "distritos": [
-                    {"id": f["equipo"].pk, "nombre": f["equipo"].nombre,
-                     "color": f["equipo"].color, "n": f["reuniones"]}
+                    {
+                        "id": f["equipo"].pk,
+                        "nombre": f["equipo"].nombre,
+                        "color": f["equipo"].color,
+                        "n": f["reuniones"],
+                    }
                     for f in filas
                 ],
             },
@@ -719,11 +812,13 @@ def reporte(request):
     )
 
 
-@solo_admin
+@permitir(COORD)
 def reporte_excel(request):
     desde, hasta, _, filas, total, _ = datos_reporte(request)
     resp = HttpResponse(content_type="text/csv; charset=utf-8")
-    resp["Content-Disposition"] = f'attachment; filename="reporte_{desde}_a_{hasta}.csv"'
+    resp["Content-Disposition"] = (
+        f'attachment; filename="reporte_{desde}_a_{hasta}.csv"'
+    )
     resp.write("\ufeff")
     w = csv.writer(resp)
     w.writerow([f"Reporte del {desde} al {hasta}"])

@@ -1,138 +1,156 @@
-# Agenda Centralizada · Servidor local · Versión 4
+# Agenda Centralizada · v7
 
-El proyecto de esta carpeta ejecuta la agenda en tu propio servidor con Django, PostgreSQL y el panel de calendario compilado. El archivo de configuración de ejemplo deja vacíos SECRET_KEY y DB_PASSWORD. Cada instalación crea sus propios secretos. Se conservan las cinco migraciones originales y se agregan 0006 para el título opcional de reunión, 0007 para los distritos y 0008 para los turnos completos. La migración 0007 conserva las tablas, las asignaciones y los colores. Cambia los nueve nombres originales numerados a Distrito 1 hasta Distrito 9 cuando el nombre de destino está disponible. Revisa el respaldo si personalizaste alguno de esos nombres.
+Una sola aplicación Django con calendario, gestión de contactos, llamadas, pase de asistencia, fotos privadas, mapa y reportes. En `.env` se elige la base de datos. El código, las pantallas y las migraciones son los mismos para ambos motores.
 
-## Actualización desde la versión 3
+- [Cómo está organizado el código y por dónde empezar a leerlo](docs/ARQUITECTURA.md)
+- [Permisos de los cinco perfiles](PERMISOS.md)
+- [Variables disponibles](.env.example)
+- [Cómo pasar una instalación existente a esta versión](#actualizar-una-instalación-existente)
+- [Cómo generar datos de ejemplo](#probar-los-cinco-perfiles)
 
-Haz una copia de la base y de tu archivo .env. Coloca el nuevo código en una carpeta independiente, usa el mismo archivo de configuración privado con tu base actual y activa el entorno virtual correspondiente. Conserva las dependencias de producción en el servidor. En la carpeta de manage.py ejecuta lo siguiente.
+**Cambiar `DB_ENGINE` selecciona otra base.** Los registros y las cuentas permanecen en la base en que se crearon. `migrate` aplica los cambios de estructura al destino seleccionado. Si aparece una agenda vacía, verifica primero el destino con `python manage.py comprobar_bd` antes de importar o crear usuarios.
 
-```sh
+## Instalar en Windows
+
+Necesitas Python con `venv` y `pip`. Como referencia se probó con Python 3.12 y Django 5.2. El repositorio incluye la interfaz compilada. Node.js solo hace falta si modificas los componentes de React.
+
+En una instalación nueva, abre CMD en la carpeta donde está `manage.py`. Para empezar en SQLite, ejecuta lo siguiente.
+
+~~~bat
+setup.bat
+run.bat
+~~~
+
+`setup.bat` crea `.venv`, instala las dependencias, genera `.env` con clave aleatoria si aún no existe, ejecuta las migraciones y reúne los archivos estáticos. Si falta un superusuario activo, solicita crear el primero. `run.bat` usa ese mismo entorno y abre el servicio local en [127.0.0.1:8000](http://127.0.0.1:8000/). En PowerShell, usa `.\setup.bat` y `.\run.bat`.
+
+Para una **demostración con los cinco perfiles** sigue directamente la [instalación de prueba](#probar-los-cinco-perfiles). Esa ruta crea sus propias cuentas y necesita una base vacía.
+
+### Elegir PostgreSQL desde el inicio
+
+En un servidor PostgreSQL nuevo, con `psql` disponible, un administrador de la instancia puede ejecutar una sola vez el [script de alta](crear_base.sql).
+
+~~~bat
+psql -U postgres -d postgres -f crear_base.sql
+~~~
+
+El script crea el rol `agenda_app_local`, pide su contraseña y crea la base `agenda_local` a su nombre. Omite este paso si ya cuentas con la base y el usuario. En una carpeta nueva sin `.env`, con esos nombres y un servidor en `127.0.0.1:5432`, ejecuta lo siguiente.
+
+~~~bat
+setup.bat postgresql
+run.bat
+~~~
+
+Introduce la contraseña **del rol de la aplicación**. Si usas otros nombres, servidor o puerto, genera primero `.env` con `python preparar_entorno.py --motor postgresql`, modifica sus campos y luego ejecuta `setup.bat`. Cuando ya existe `.env`, el instalador lo conserva incluso si le indicas otro motor.
+
+## Elegir la base en .env
+
+`.env` está al lado de `manage.py`. Para desarrollo, `python preparar_entorno.py` crea una clave de Django y activa `DEBUG=1`. Si prefieres copiar [la plantilla](.env.example), completa `SECRET_KEY` y ajusta `DEBUG` antes de arrancar. El proceso de Django da prioridad a variables del sistema sobre el archivo. Si el cambio parece no aplicarse, revisa la terminal y el servicio que lanza Django.
+
+Puedes mantener ambos bloques y editar **una sola línea**. Este fragmento va dentro de tu `.env`, conservando la clave y el resto de opciones.
+
+~~~dotenv
+DB_ENGINE=sqlite
+SQLITE_PATH=sqlite.db
+SQLITE_TIMEOUT=20
+
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_NAME=agenda_local
+DB_USER=agenda_app_local
+DB_PASSWORD=
+DB_SSLMODE=prefer
+~~~
+
+| Destino | Cambio que debes hacer | Comportamiento |
+| --- | --- | --- |
+| SQLite | `DB_ENGINE=sqlite` | Usa `SQLITE_PATH`. Las rutas relativas parten de la carpeta de `manage.py`. La carpeta debe existir. Ignora los campos de PostgreSQL. |
+| PostgreSQL | `DB_ENGINE=postgresql` | Completa los campos de conexión y la contraseña del rol. Ignora las opciones `SQLITE_*`. Ante un fallo de conexión se detiene. |
+
+Detén el servidor antes de cambiar el archivo. En una consola con tu entorno virtual activo, verifica el destino y aplica las migraciones.
+
+~~~bat
+python manage.py comprobar_bd
+python manage.py migrate --plan
+python manage.py migrate
+python manage.py runserver 127.0.0.1:8000
+~~~
+
+En una SQLite nueva, `comprobar_bd` avisa que aún falta el archivo y evita crearlo durante el diagnóstico. Confirma la ruta, ejecuta `migrate` para inicializarla y repite `comprobar_bd`. En una base nueva también necesitarás `python manage.py createsuperuser` antes de iniciar sesión, salvo que hayas elegido la demostración.
+
+La conexión se define en [agenda/base_datos.py](agenda/base_datos.py). Los únicos valores admitidos de `DB_ENGINE` son `sqlite` y `postgresql`. Un valor vacío o un error de escritura producen un mensaje de configuración. Para PostgreSQL se pueden ajustar `DB_SSLMODE`, `DB_SSLROOTCERT`, `DB_CONNECT_TIMEOUT` y `DB_CONN_MAX_AGE`. Para SQLite, `SQLITE_TIMEOUT` indica los segundos de espera de escritura.
+
+### Si PostgreSQL rechaza la contraseña
+
+El aviso `FATAL: la autentificación password falló` indica que PostgreSQL rechazó las credenciales del rol. El mensaje `No changes detected` de `makemigrations` solo informa sobre diferencias entre los modelos y las migraciones. Para diagnosticar la conexión prueba con los valores de tu archivo y deja que `psql` pida la contraseña.
+
+~~~bat
+psql -h 127.0.0.1 -p 5432 -U agenda_app_local -d agenda_local -W
+~~~
+
+Si falla también en `psql`, confirma el servidor, el rol y su contraseña con quien administra PostgreSQL. Si funciona, comprueba `DB_USER` y `DB_PASSWORD` en `.env` y las variables que hereda Django. En contraseñas con espacios o caracteres especiales utiliza comillas simples y escapa las barras invertidas y las comillas simples. El generador lo hace por ti. Reinicia y ejecuta `python manage.py comprobar_bd`.
+
+## Actualizar una instalación existente
+
+1. Detén el servicio y las tareas programadas. Respalda la base, el `.env` y, si existe, `fotos_privadas/`. Para SQLite, copia el archivo con la aplicación detenida. Para PostgreSQL, usa una copia recuperable, por ejemplo `pg_dump -Fc`. Ensaya la actualización sobre una copia.
+2. Conserva tu `.env` y agrega una sola línea `DB_ENGINE=postgresql` para la v4 o `DB_ENGINE=sqlite` para la v7 local. En este último caso comprueba que `SQLITE_PATH` apunte a tu base existente. Al omitir la clave se reconocen los archivos anteriores por sus opciones `DB_*` de PostgreSQL o por el entorno local de SQLite. Conviene dejar la elección explícita.
+3. En la carpeta del proyecto, con el entorno virtual que ya utilizas activado, ejecuta los comandos siguientes. Comprueba el destino mostrado antes de continuar.
+
+~~~bat
+python -m pip install -r requirements.txt
+python manage.py comprobar_bd
 python manage.py check
 python manage.py migrate --plan
-python manage.py collectstatic --noinput
-```
-
-Si la versión 3 tiene aplicada la migración 0008, el plan no mostrará migraciones nuevas de eventos. Reinicia la aplicación y abre **Administración → Reporte**. Para conservar la información evita ejecutar crear_base.sql en una instalación existente. Consulta el archivo LEEME.md de la raíz para conocer el cálculo del acumulado y las opciones del PDF.
-
-## Actualización desde la versión 2
-
-Respalda la base y el archivo de configuración. Instala el código de esta carpeta en el entorno local, conserva tu .env fuera de la carpeta pública y detén las escrituras durante la actualización. Desde el entorno virtual ejecuta los siguientes comandos.
-
-```sh
-python -m pip install -r requirements.txt
-python manage.py check
 python manage.py migrate
 python manage.py collectstatic --noinput
-```
+python manage.py runserver 127.0.0.1:8000
+~~~
 
-Reinicia los procesos de la aplicación. Para una instalación ya operativa conserva las dependencias de producción del servidor. La migración 0008 habilita una sola vez las franjas de 17:00 a 18:00 y 19:00 a 20:00 y desactiva las demás sin borrar sus reuniones. Comprueba el filtro Activos. Puedes recuperar otros horarios de una hora en punto con el filtro Inactivos. Para restaurar exactamente el catálogo previo, usa el respaldo, ya que revertir la migración por sí sola no restaura el estado anterior.
+4. Si vienes de la v4, revisa en **Administración → Usuarios** el rol y el distrito de cada cuenta antes de reabrir el acceso. Los superusuarios conservan la administración. La migración `0010` asigna **Asesora** a los perfiles anteriores. Una cuenta territorial requiere un distrito activo. Las citas antiguas conservan sus datos y el reporte de llamadas solo incluye llamadas registradas.
+5. Comprueba algunas fechas y distritos conocidos y prueba una cita con un usuario de cada perfil. La v7 que ya tiene `0012` aplicada conserva el historial de migraciones. Para volver a la versión anterior si hubiera problemas, restaura el código y el respaldo correspondiente en conjunto.
 
-## Instalación inicial
+**No ejecutes `makemigrations` para cambiar de motor.** Las migraciones se incluyen en Git. Mover los datos entre SQLite y PostgreSQL requiere una transferencia aparte con respaldo, verificación de registros, permisos y archivos. Si alternas entre pruebas y operación, utiliza directorios separados para que cada instalación conserve su carpeta `fotos_privadas/` y sus tareas. Comprueba el destino antes de reactivar el proceso de cumpleaños.
 
-Se probó con Python 3.12 y PostgreSQL 16. Necesitas el cliente psql disponible en la terminal y un servicio PostgreSQL en ejecución. Ejecuta los comandos dentro de esta carpeta. El panel ya está compilado y se puede usar sin Node.js.
+## Probar los cinco perfiles
 
-### Preparación en Ubuntu
+Usa una carpeta de pruebas, sin `.env` previo y con una base vacía. Este ejemplo para CMD usa SQLite. Para PostgreSQL sustituye la línea del generador por `python preparar_entorno.py --motor postgresql` y configura una base de pruebas distinta antes de ejecutar `migrate`.
 
-Si estás preparando una VM nueva con Ubuntu y todavía no instalaste los paquetes de Python y PostgreSQL, puedes usar los siguientes comandos.
-
-```sh
-sudo apt update
-sudo apt install python3 python3-venv python3-pip postgresql postgresql-client
-sudo systemctl enable --now postgresql
-```
-
-En la terminal, entra en la carpeta **servidor-local** que contiene manage.py. Ejecuta una sola de las dos alternativas del paso 1. A continuación sigue el paso 2 para Windows o el 3 para Linux.
-
-### 1. Preparar una base nueva
-
-En Ubuntu con PostgreSQL local, si el administrador del sistema tiene acceso mediante la cuenta postgres, ejecuta desde una terminal interactiva lo siguiente.
-
-```sh
-sudo -u postgres psql -X -d postgres < crear_base.sql
-```
-
-En Windows, o si ya configuraste acceso TCP con contraseña para el administrador de PostgreSQL, usa esta alternativa.
-
-```sh
-psql -h 127.0.0.1 -U postgres -d postgres -f crear_base.sql
-```
-
-El script crea el rol agenda_app_local, solicita una contraseña nueva dos veces sin escribirla en el archivo y crea la base agenda_local. Si ya tienes una base destinada a este proyecto, omite el script, respáldala y verifica el nombre, el propietario y los permisos antes de migrarla. Nunca apuntes el entorno de pruebas a la base de operación.
-
-### 2. Instalar en Windows
-
-En PowerShell, ejecuta los siguientes comandos. El primer paso crea un entorno virtual, instala las dependencias, prepara el archivo .env, aplica las migraciones y reúne los archivos estáticos. Cuando lo solicite, escribe la contraseña nueva del rol que acabas de crear.
-
-```powershell
-.\setup.bat
-.\.venv\Scripts\python.exe manage.py createsuperuser
-.\run.bat
-```
-
-Elige un usuario y una contraseña de administración distintos de los del rol de PostgreSQL. Para los siguientes arranques de desarrollo basta con ejecutar run.bat.
-
-### 3. Instalación alternativa en Linux
-
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
+~~~bat
+python -m venv .venv
+call .venv\Scripts\activate.bat
 python -m pip install -r requirements.txt
 python preparar_entorno.py
-python manage.py check
 python manage.py migrate
+python manage.py datos_demo
 python manage.py collectstatic --noinput
-python manage.py createsuperuser
 python manage.py runserver 127.0.0.1:8000
-```
+~~~
 
-Si la VM es remota, puedes probarla a través de una segunda terminal de tu equipo con `ssh -L 8000:127.0.0.1:8000 usuario@IP_DE_LA_VM`. Sustituye usuario e IP_DE_LA_VM por tus datos de acceso SSH y deja la sesión abierta mientras haces la prueba. El apartado **Preparación para el servidor** describe la operación en red.
+`datos_demo` exige `DEBUG=1` y comprueba que no existan cuentas, contactos o citas. Genera claves aleatorias y las muestra una vez en la terminal. El nombre anterior `ejemplos_sqlite` sigue disponible. La demostración incluye seis usuarios, 18 contactos, 18 llamadas, 117 reuniones en tres semanas alrededor de la fecha de instalación y una cita por reagendar.
 
-Abre [Agenda Centralizada](http://127.0.0.1:8000/) y accede con la cuenta administradora que creaste. En Windows, si no activaste el entorno virtual, sustituye python por .\.venv\Scripts\python.exe en las instrucciones siguientes.
+| Cuenta | Perfil | Qué puedes probar |
+| --- | --- | --- |
+| `admin01` y `admin02` | Administrador | Calendario, cuentas, permisos, horarios y distritos |
+| `validador01` | Validador | Importación, revisión de fichas y reporte diario |
+| `asesora01` | Asesora | Cola de llamadas y programación en el distrito 1 |
+| `distrito01` | Responsable de distrito | Seguimiento, pase de asistencia, mapa y fotos del distrito 1 |
+| `coordinacion01` | Responsable de asesora | Reportes, edición de citas y supervisión de las cuentas permitidas |
 
-### Configuración manual
+La [guía de operación](docs/OPERACION.md) propone un recorrido con estas cuentas y explica los reportes, los mapas, las fotos, la carga de contactos y los borradores de cumpleaños. Los envíos automáticos de WhatsApp siguen desactivados.
 
-El inicializador crea .env para pruebas en la propia computadora con DEBUG=1, genera SECRET_KEY y conserva una configuración existente sin sobrescribirla. Para cambiar de base, puerto o usuario, edita .env antes de ejecutar migrate. Las variables del proceso tienen prioridad sobre el archivo. Si prefieres preparar la configuración a mano, copia .env.example, completa DB_PASSWORD y genera SECRET_KEY con un valor aleatorio largo. Las comillas simples permiten conservar espacios y el carácter #. Mantén los archivos de configuración fuera del repositorio y de la carpeta de estáticos.
+## Pruebas y despliegue
 
-## Alternativa para probar los dos roles
+Elige una instalación de pruebas. En SQLite se reserva `agenda-pruebas.sqlite3` junto a `manage.py`. En PostgreSQL usa una instancia aislada con permiso de creación de bases y un `DB_TEST_NAME` exclusivo y desechable. Django crea y elimina esa base durante las pruebas. El rol que crea `crear_base.sql` tiene `NOCREATEDB` para la operación ordinaria.
 
-En una base desechable, con DEBUG=1 y las migraciones aplicadas, sustituye el paso de `createsuperuser` por el comando siguiente. Ejecútalo antes de crear usuarios o reuniones.
-
-```sh
-python manage.py cuentas_prueba --con-ejemplos
-```
-
-En Windows usa `.\.venv\Scripts\python.exe manage.py cuentas_prueba --con-ejemplos`. El comando imprime una sola vez las contraseñas aleatorias de admin.demo y usuario.demo. Mantén privada la salida. Si omites la opción --con-ejemplos, se crean solamente las dos cuentas. Con esa opción se incluyen cuatro reuniones para mañana y cuatro usuarios ficticios inactivos. Si ya creaste un superusuario propio, puedes ejecutar `python manage.py datos_ficticios` antes de crear otros usuarios o reuniones y luego crear un usuario de prueba en la interfaz.
-
-## Prueba de operación
-
-1. En Administración abre Distritos y añade uno con nombre y color. La instalación inicial incluye nueve distritos y dos horarios.
-2. En Crear usuario completa nombre, distrito, usuario y ambas contraseñas. Verifica el nombre del color y el código hexadecimal. Se crean cuentas sin privilegios administrativos.
-3. En Horarios marca dos registros y desactívalos juntos. Comprueba en el calendario que las franjas sin horario activo no abren un alta. Vuelve a activarlos y selecciona una franja libre de mañana. El teléfono requiere diez dígitos. Puedes elegir un distrito o dejar que se asigne uno libre.
-4. Consulta la reunión y cambia su estado. Las canceladas son visibles en la lista del día. El sistema rechaza reservas simultáneas del mismo distrito. En Administración → Reporte prueba el PDF y el CSV con filtros de fechas y distrito.
-5. Usa Cerrar sesión en la barra lateral para entrar con la otra cuenta. Al acceder como usuario, comprueba que solo su distrito se muestre seleccionado. El administrador ve todos. Comprueba los permisos descritos en PERMISOS.md. El menú de cuenta conserva el perfil y la vista clásica de /clasica/.
-
-6. Registra una reunión futura y elimina el horario desde Administración → Horarios. Comprueba que la reunión conserva su hora y admite editar sus datos. Para suspender un horario temporalmente usa Desactivar. La eliminación libera el registro del catálogo y conserva la ocupación en las reuniones ya programadas.
-
-## Preparación para el servidor
-
-- Para operación en red utiliza un servidor de aplicaciones con HTTPS. El servidor de desarrollo se limita a 127.0.0.1. En Linux puedes instalar `python -m pip install -r requirements-production.txt` y ejecutar `gunicorn agenda.wsgi:application --bind 127.0.0.1:8000 --workers 3` detrás de un proxy inverso.
-- Configura DEBUG=0, una SECRET_KEY nueva y privada, ALLOWED_HOSTS con los nombres de host concretos y CSRF_TRUSTED_ORIGINS con los orígenes HTTPS que correspondan. En este modo Django redirige a HTTPS. Activa TRUST_PROXY_SSL solo cuando tu proxy de confianza reescriba X-Forwarded-Proto y no permita acceso directo desde la red al servidor de aplicaciones.
-- Para PostgreSQL en otra máquina configura DB_SSLMODE=verify-full, el nombre que aparezca en el certificado y DB_SSLROOTCERT según tu infraestructura. Define usuarios y contraseñas nuevos. Revisa los permisos del archivo .env y limita el acceso a las copias de seguridad.
-- Ejecuta `python manage.py check --deploy` con tus valores reales. Se dejan apagadas las políticas HSTS para subdominios y precarga. Decide si proceden una vez comprobado el HTTPS de todos los servicios implicados. No habilites la precarga en un dominio interno de prueba solo para silenciar advertencias.
-- La aplicación permite a los usuarios autenticados consultar y gestionar reuniones de todos los distritos. El filtro del calendario controla la vista. Los catálogos y el reporte consolidado requieren privilegios de administración. Si necesitas aislar distritos, define y prueba esos permisos antes de cargar datos de personas reales.
-- El panel carga el conjunto de reuniones al abrirse y después de guardar. El reporte también actualiza los datos al entrar, al descargar y al pulsar la flecha circular. Para el calendario, recarga la página si otro operador hizo cambios. Para históricos grandes conviene paginar y filtrar por periodo en el servidor. Los bloqueos de PostgreSQL protegen las reservas concurrentes desde la aplicación. La administración técnica de Django queda reservada al personal responsable del sistema.
-
-## Desarrollo y comprobaciones
-
-La interfaz editable está en frontend. Para recompilarla, entra en esa carpeta con Node.js 22 o posterior y ejecuta `npm ci` y `npm run build`. Vuelve al directorio que contiene manage.py y ejecuta collectstatic si desplegarás en servidor.
-
-Dentro de frontend, después de instalar las dependencias con `npm ci`, ejecuta `node --test reporte.test.mjs` para comprobar el cálculo de los indicadores, los intervalos, los porcentajes y la paginación del PDF.
-
-Para las pruebas automáticas de Django usa una instancia PostgreSQL aislada y un rol de prueba con permiso de crear bases de datos. El rol ordinario del script de instalación carece de ese permiso. Configura DB_TEST_NAME con un nombre exclusivo para pruebas o deja que Django genere su nombre predeterminado.
-
-```sh
+~~~bat
+python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test eventos
-```
+cd frontend
+npm ci
+npm run build
+node --test
+~~~
 
-Las sesiones de ChatGPT y los datos de la demostración privada quedan separados de la instalación local. Este paquete no importa la base SQLite ni las cuentas del archivo original. La migración de información histórica requeriría una extracción revisada y un procedimiento de validación independiente.
+Para una instalación compartida recomiendo PostgreSQL por la concurrencia de escritura. SQLite facilita las pruebas en un solo equipo, pero serializa las escrituras. En un servidor Linux instala `requirements-production.txt`, usa un servidor de aplicaciones como Gunicorn con `agenda.wsgi:application` detrás de HTTPS, `DEBUG=0`, `ALLOWED_HOSTS` concretos y una clave privada distinta de la de desarrollo. Revisa `CSRF_TRUSTED_ORIGINS` y activa `TRUST_PROXY_SSL` solo cuando un proxy de confianza sustituya la cabecera. Ejecuta `collectstatic` y `python manage.py check --deploy` con la configuración real. El servidor de desarrollo se limita al equipo local.
+
+Mantén las bases, los respaldos, las claves y las fotos fuera de Git y de los directorios públicos. Aplica permisos de acceso al directorio y prueba la restauración de las copias. El repositorio solo distribuye el código, los archivos estáticos y una plantilla de configuración.

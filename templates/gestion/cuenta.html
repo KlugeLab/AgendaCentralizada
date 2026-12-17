@@ -1,0 +1,11 @@
+{% extends 'gestion/base.html' %}
+{% block acciones %}<a href="{% url 'gestion:cuentas' %}">← Usuarios</a>{% endblock %}
+{% block contenido %}
+<form method="post" class="panel estrecho">{% csrf_token %}
+<h2>Asignación</h2><p>El distrito delimita el acceso de la asesora y del responsable de distrito.</p>
+{{ form.non_field_errors }}<div class="rejilla">
+{% include 'gestion/campo.html' with f=form.first_name %}{% include 'gestion/campo.html' with f=form.equipo %}{% include 'gestion/campo.html' with f=form.rol %}{% include 'gestion/campo.html' with f=form.is_active %}</div>
+<hr><h2>Acceso</h2>{% if edicion %}<p>Deja en blanco ambas contraseñas para conservar la actual.</p>{% endif %}
+<div class="rejilla">{% include 'gestion/campo.html' with f=form.username %}{% include 'gestion/campo.html' with f=form.clave %}{% include 'gestion/campo.html' with f=form.repetir %}</div>
+<footer><button>Guardar usuario</button></footer></form>
+{% endblock %}

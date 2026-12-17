@@ -36,9 +36,9 @@ export const minutes = (s) =>
 export const fmt = (n) => pad(Math.floor(n / 60)) + ":" + pad(n % 60);
 export const range = (n) => Array.from({ length: n }, (_, i) => i);
 export const states = {
-  pendiente: "Pendiente",
+  pendiente: "Por confirmar",
   confirmada: "Confirmada",
-  realizada: "Realizada",
+  realizada: "Validada",
   no_asistio: "No asistió",
   cancelada: "Cancelada",
 };

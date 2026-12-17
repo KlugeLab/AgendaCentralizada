@@ -1,0 +1,7 @@
+{% extends 'gestion/base.html' %}{% block contenido %}
+<p>Referencia inicial de distritación local de Yucatán · <a href="https://iepac.mx/public/geografia-electoral/2022/Anexo_3b_YUC_Descriptivo_Distritos_locales_Cabeceras.pdf" target="_blank" rel="noreferrer">INE/CG874/2022, anexo 3b</a>. Verifica las secciones nuevas o modificadas antes de utilizarlas.</p>
+<form class="filtros"><label>Municipio o sección<input name="q" value="{{ request.GET.q }}"></label><button>Buscar</button></form>
+<div class="dos"><section class="panel"><h2>{{ lista.paginator.count }} secciones</h2>
+{% for s in lista %}<div class="fila"><div class="crece"><strong>{{ s.numero }} · {{ s.municipio }}</strong><small>{{ s.fuente }}</small></div><span>{{ s.equipo }}</span></div>{% empty %}Sin coincidencias.{% endfor %}</section>
+<form class="panel" method="post">{% csrf_token %}<h2>Agregar o actualizar</h2><p>Se actualiza la combinación de municipio y sección. Los contactos cuyo distrito cambie pasarán de nuevo a revisión.</p>{% include 'gestion/campos.html' %}<footer><button>Guardar sección</button></footer></form></div>
+{% endblock %}

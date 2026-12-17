@@ -1,4 +1,4 @@
-"""Pruebas de regresión de concurrencia y autorización en PostgreSQL."""
+"""Pruebas de regresión de concurrencia y autorización en SQLite y PostgreSQL."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, time, timedelta
 from threading import Barrier
@@ -7,10 +7,11 @@ from django.contrib.auth.models import Permission, User
 from django.db import close_old_connections, connections
 from django.test import Client, TestCase, TransactionTestCase, override_settings
 import secrets
+import uuid
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Equipo, Horario, Perfil, Reunion
+from .models import Contacto, Equipo, Horario, Llamada, Perfil, Reunion
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
@@ -19,7 +20,7 @@ class ReservasConcurrentesTests(TransactionTestCase):
         self.equipo, _ = Equipo.objects.get_or_create(nombre="Equipo de prueba")
         self.horario, _ = Horario.objects.get_or_create(inicio=time(17), fin=time(18))
         self.fecha = timezone.localdate() + timedelta(days=7)
-        self.usuarios = [User.objects.create_user(username=f"operador{i}") for i in range(2)]
+        self.usuarios = [User.objects.create_superuser(username=f"operador{i}") for i in range(2)]
         self.clientes = []
         for usuario in self.usuarios:
             cliente = Client()
@@ -48,6 +49,24 @@ class ReservasConcurrentesTests(TransactionTestCase):
         with ThreadPoolExecutor(max_workers=2) as pool:
             return list(pool.map(enviar, range(2)))
 
+    def test_dos_asesoras_no_reservan_el_mismo_turno_desde_llamadas(self):
+        operaciones = []
+        for i, cliente in enumerate(self.clientes):
+            asesora = User.objects.create_user(username=f"asesora{i}")
+            Perfil.objects.create(usuario=asesora, rol="asesora", equipo=self.equipo)
+            cliente.force_login(asesora)
+            persona = Contacto.objects.create(
+                nombres=f"Prueba {i}", paterno="Ejemplo", celular=f"000000000{i}",
+                validado=True, interes="si", permite_llamar=True, equipo=self.equipo,
+                por=self.usuarios[0], direccion="Calle de prueba", municipio="Mérida",
+            )
+            datos = self.datos("Prueba") | {"token": str(uuid.uuid4()), "resultado": "cita", "revision": 0}
+            operaciones.append((f"/gestion/llamadas/{persona.pk}/", datos))
+        resultados = self.simultaneas(operaciones)
+        self.assertEqual(sorted(resultados), [200, 302])
+        self.assertEqual(Reunion.objects.filter(equipo=self.equipo).count(), 1)
+        self.assertEqual(Llamada.objects.filter(equipo=self.equipo).count(), 1)
+
     def test_dos_operadores_no_reservan_mismo_equipo_y_horario(self):
         resultados = self.simultaneas([
             (reverse("nuevo"), self.datos("Reserva A")),
@@ -72,8 +91,7 @@ class ReservasConcurrentesTests(TransactionTestCase):
         self.assertEqual(Reunion.objects.filter(cancelada=False, equipo=self.equipo).count(), 1)
 
 
-# La matriz de Agenda no utiliza los permisos de modelo de Django ni el equipo
-# como límites de autorización. Las pruebas usan únicamente datos ficticios.
+# Solo la administración utiliza las rutas clásicas de la agenda. Las pruebas usan únicamente datos ficticios.
 @override_settings(SECURE_SSL_REDIRECT=False)
 class PermisosAgendaTests(TestCase):
     @classmethod
@@ -121,8 +139,8 @@ class PermisosAgendaTests(TestCase):
             ("eliminar", [self.rb.pk], "post"),
         ]
 
-    def test_ambos_roles_consultan_calendario_datos_y_exportacion_global(self):
-        for cuenta in (self.admin, self.usuario):
+    def test_administradores_consultan_calendario_datos_y_exportacion_global(self):
+        for cuenta in (self.admin, ):
             with self.subTest(cuenta=cuenta.username):
                 self.client.force_login(cuenta)
                 for vista in ("dia", "semana", "mes", "anio", "agenda"):
@@ -150,8 +168,8 @@ class PermisosAgendaTests(TestCase):
                 self.assertNotContains(filtrado, self.ra.telefono)
                 self.assertEqual(self.client.get(reverse("avisos")).status_code, 200)
 
-    def test_ambos_roles_registran_y_editan_en_cualquier_equipo(self):
-        for i, cuenta in enumerate((self.admin, self.usuario)):
+    def test_administradores_registran_y_editan_en_cualquier_equipo(self):
+        for i, cuenta in enumerate((self.admin, )):
             self.client.force_login(cuenta)
             for j, equipo in enumerate((self.a, self.b)):
                 with self.subTest(cuenta=cuenta.username, equipo=equipo.pk):
@@ -168,15 +186,15 @@ class PermisosAgendaTests(TestCase):
                 self.assertEqual(r.nombre, datos["nombre"])
                 self.assertEqual(r.registrado_por_id, self.admin.pk)
 
-    def test_usuario_puede_reasignar_a_otro_equipo_libre(self):
+    def test_asesora_no_puede_reasignar_a_otro_equipo_libre(self):
         self.client.force_login(self.usuario)
         datos = self.datos(self.b, "Reasignación ficticia", self.fecha + timedelta(days=1))
-        self.assertEqual(self.client.post(reverse("editar", args=[self.ra.pk]), datos).status_code, 302)
+        self.assertEqual(self.client.post(reverse("editar", args=[self.ra.pk]), datos).status_code, 403)
         self.ra.refresh_from_db()
-        self.assertEqual(self.ra.equipo_id, self.b.pk)
+        self.assertEqual(self.ra.equipo_id, self.a.pk)
 
-    def test_ambos_roles_cancelan_reactivan_y_cambian_estado(self):
-        for cuenta in (self.admin, self.usuario):
+    def test_administradores_cancelan_reactivan_y_cambian_estado(self):
+        for cuenta in (self.admin, ):
             self.client.force_login(cuenta)
             for r in (self.ra, self.rb):
                 with self.subTest(cuenta=cuenta.username, reunion=r.pk):
@@ -205,8 +223,8 @@ class PermisosAgendaTests(TestCase):
                 self.assertEqual(self.client.get(ruta).status_code, 403)
                 self.assertEqual(self.client.post(ruta, {"post": "yes"}).status_code, 403)
             lista = self.client.get(reverse("inicio"), {"dia": self.fecha.isoformat()})
-            self.assertNotContains(lista, reverse("eliminar", args=[self.rb.pk]))
-            self.assertNotContains(lista, reverse("usuarios"))
+            self.assertEqual(lista.status_code, 403)
+            self.assertEqual(self.client.get(reverse("excel")).status_code, 403)
         self.assertTrue(Reunion.objects.filter(pk=self.rb.pk).exists())
         self.usuario.refresh_from_db()
         self.assertTrue(self.usuario.is_active)

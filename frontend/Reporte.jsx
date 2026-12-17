@@ -12,12 +12,10 @@ async function consultar(signal) {
     signal,
   });
   if (!respuesta.ok || respuesta.redirected)
-    throw new Error(
-      "Comprueba tu sesión de administrador y actualiza el reporte.",
-    );
+    throw new Error("Comprueba tu sesión y actualiza el reporte.");
   const datos = await respuesta.json();
-  if (!datos.admin)
-    throw new Error("El reporte es exclusivo del administrador.");
+  if (!datos.admin && !datos.reportes)
+    throw new Error("No tienes acceso al reporte.");
   return datos;
 }
 

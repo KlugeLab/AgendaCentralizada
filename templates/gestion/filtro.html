@@ -1,0 +1,1 @@
+<label>Distrito<select name="distrito"><option value="">Todos</option>{% for eq in equipos %}<option value="{{ eq.pk }}" {% if request.GET.distrito == eq.pk|stringformat:"s" %}selected{% endif %}>{{ eq.nombre }}</option>{% endfor %}</select></label>

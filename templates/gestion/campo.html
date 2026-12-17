@@ -1,0 +1,3 @@
+<div class="campo {% if f.field.widget.input_type == 'checkbox' %}check{% endif %} {% if f.name == 'direccion' or f.name == 'observaciones' or f.name == 'texto' or f.name == 'notas' or f.name == 'nota' or f.name == 'evidencia' %}extendido{% endif %}">
+{% if f.field.widget.input_type == 'checkbox' %}<label>{{ f }} {{ f.label }}</label>{% else %}<label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% endif %}
+{{ f.errors }}{% if f.help_text %}<small>{{ f.help_text }}</small>{% endif %}</div>

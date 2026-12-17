@@ -1719,10 +1719,26 @@ export default function Agenda() {
               </button>
               {adminMenu && (
                 <nav>
-                  {nav("users", Users)}
+                  <button onClick={() => location.assign("/gestion/usuarios/")}>
+                    <Users /> Usuarios
+                  </button>
+                  <button
+                    onClick={() => location.assign("/gestion/contactos/")}
+                  >
+                    <UserRound /> Contactos
+                  </button>
+                  <button onClick={() => location.assign("/gestion/citas/")}>
+                    <ListChecks /> Seguimiento
+                  </button>
+                  <button onClick={() => location.assign("/gestion/diario/")}>
+                    <Phone /> Llamadas por día
+                  </button>
                   {nav("teams", UsersRound)}
                   {nav("slots", Clock3)}
                   {nav("report", ChartColumn)}
+                  <button onClick={() => location.assign("/gestion/mapa/")}>
+                    <MapPin /> Mapa de sesiones
+                  </button>
                 </nav>
               )}
             </section>
@@ -2060,6 +2076,9 @@ export default function Agenda() {
               {r.personas} asistentes
             </p>
             {r.notas && <div className="notes">{r.notas}</div>}
+            <a href={"/gestion/citas/" + r.id + "/"}>
+              Seguimiento, mapa y asistencia
+            </a>
             <label>
               Cambiar estado
               <select
